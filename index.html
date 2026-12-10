@@ -42,32 +42,32 @@
       height: 100%;
     }
 
-    /* Subtitles Overlay */
+    /* English Subtitles Overlay */
     #subtitle-box {
       position: absolute;
-      bottom: 4.5%;
+      bottom: 6.5%;
       left: 50%;
       transform: translateX(-50%);
-      width: 78%;
+      width: 80%;
       text-align: center;
       pointer-events: none;
       z-index: 10;
-      transition: opacity 0.45s ease, transform 0.45s ease;
+      transition: opacity 0.35s ease, transform 0.35s ease;
     }
 
     #subtitle-text {
       display: inline-block;
-      background: rgba(11, 16, 30, 0.78);
+      background: rgba(11, 16, 30, 0.82);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       color: #ffffff;
-      font-size: clamp(14px, 1.75vw, 32px);
+      font-size: clamp(14px, 1.65vw, 30px);
       font-weight: 600;
-      line-height: 1.4;
-      padding: 0.55em 1.2em;
-      border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      line-height: 1.38;
+      padding: 0.48em 1.15em;
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
       letter-spacing: 0.01em;
     }
 
@@ -76,25 +76,92 @@
       font-weight: 700;
     }
 
-    /* Top Subtle Progress Bar */
-    #progress-track {
+    /* Bottom Interactive Timeline Scrubber */
+    #timeline-container {
       position: absolute;
-      top: 0;
+      bottom: 0;
       left: 0;
       width: 100%;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.08);
-      z-index: 20;
-      transition: opacity 0.3s ease;
+      padding: 14px 24px 12px;
+      background: linear-gradient(to top, rgba(7, 10, 20, 0.92), rgba(7, 10, 20, 0));
+      z-index: 25;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    #stage-wrapper:hover #timeline-container,
+    #timeline-container.active-show {
+      opacity: 1;
+    }
+
+    #timeline-container.force-hide {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    #scrubber-track {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 99px;
+      cursor: pointer;
+      transition: height 0.15s ease;
+    }
+
+    #scrubber-track:hover {
+      height: 11px;
     }
 
     #progress-fill {
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #ffd166, #06d6a0);
+      border-radius: 99px;
+      position: relative;
     }
 
-    /* Hover Controls for Screen Recording */
+    #scrubber-thumb {
+      position: absolute;
+      right: -7px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+      border: 3px solid #ffd166;
+    }
+
+    /* Scene Tick Markers on Timeline */
+    .scene-marker {
+      position: absolute;
+      top: 0;
+      width: 2px;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.75);
+      pointer-events: none;
+    }
+
+    #hover-time-tooltip {
+      position: absolute;
+      bottom: 28px;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      color: #ffd166;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top-Right Controls */
     #controls {
       position: absolute;
       top: 18px;
@@ -109,7 +176,7 @@
       border: 1px solid rgba(255, 255, 255, 0.15);
       z-index: 30;
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.25s ease;
     }
 
     #stage-wrapper:hover #controls,
@@ -120,10 +187,6 @@
     #controls.force-hide {
       opacity: 0 !important;
       pointer-events: none;
-    }
-
-    #progress-track.force-hide {
-      opacity: 0 !important;
     }
 
     button {
@@ -145,8 +208,9 @@
     }
 
     #timer-display {
-      color: #94a3b8;
+      color: #e2e8f0;
       font-size: 13px;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
       margin-left: 4px;
     }
@@ -155,11 +219,9 @@
 <body>
 
 <div id="stage-wrapper">
-  <div id="progress-track"><div id="progress-fill"></div></div>
-
   <div id="controls" class="paused-show">
     <button id="btn-play">Pause</button>
-    <button id="btn-restart">Restart</button>
+    <button id="btn-restart">Restart (R)</button>
     <button id="btn-hide" title="Press H to toggle UI">Hide UI (H)</button>
     <span id="timer-display">00:00 / 01:00</span>
   </div>
@@ -169,6 +231,16 @@
   <div id="subtitle-box">
     <div id="subtitle-text"></div>
   </div>
+
+  <div id="timeline-container" class="active-show">
+    <div id="hover-time-tooltip">00:00</div>
+    <div id="scrubber-track">
+      <div id="progress-fill"><div id="scrubber-thumb"></div></div>
+      <div class="scene-marker" style="left: 25%"></div>
+      <div class="scene-marker" style="left: 50%"></div>
+      <div class="scene-marker" style="left: 75%"></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -177,12 +249,14 @@
   const ctx = canvas.getContext('2d');
   const W = 1920;
   const H = 1080;
-  const TOTAL_DURATION = 60.0; // 60 seconds
+  const TOTAL_DURATION = 60.0;
 
   const subtitleBox = document.getElementById('subtitle-box');
   const subtitleText = document.getElementById('subtitle-text');
+  const timelineContainer = document.getElementById('timeline-container');
+  const scrubberTrack = document.getElementById('scrubber-track');
   const progressFill = document.getElementById('progress-fill');
-  const progressTrack = document.getElementById('progress-track');
+  const hoverTooltip = document.getElementById('hover-time-tooltip');
   const timerDisplay = document.getElementById('timer-display');
   const controls = document.getElementById('controls');
   const btnPlay = document.getElementById('btn-play');
@@ -191,13 +265,14 @@
 
   let elapsed = 0;
   let isPlaying = true;
+  let isScrubbing = false;
   let lastTimestamp = null;
   let uiHidden = false;
 
-  // Subtitles timeline synced to exact narration segments
+  // English Subtitles synced to exact timing
   const subtitles = [
     {
-      start: 0.4,
+      start: 0.3,
       end: 7.4,
       html: 'Welcome! We are <span class="hl">The Keyholders</span>.'
     },
@@ -250,25 +325,24 @@
     const c3 = c1 + 1;
     return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
   };
-  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
   function roundRect(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
     ctx.closePath();
   }
 
   // Ambient floating particles
-  const particles = Array.from({ length: 45 }, (_, i) => ({
-    x: (i * 197) % W,
-    y: (i * 313) % H,
-    r: 2 + (i % 4) * 1.4,
-    speedY: 18 + (i % 5) * 8,
-    drift: (i % 3) - 1,
+  const particles = Array.from({ length: 42 }, (_, i) => ({
+    x: 80 + ((i * 197) % (W - 160)),
+    y: 80 + ((i * 313) % (H - 160)),
+    r: 2 + (i % 4) * 1.3,
+    speedY: 16 + (i % 5) * 7,
     alpha: 0.18 + (i % 5) * 0.08
   }));
 
@@ -277,7 +351,7 @@
     particles.forEach((p, idx) => {
       const py = (p.y - t * p.speedY) % H;
       const y = py < 0 ? py + H : py;
-      const x = p.x + Math.sin(t * 1.2 + idx) * 24;
+      const x = p.x + Math.sin(t * 1.2 + idx) * 20;
       ctx.globalAlpha = p.alpha * (0.6 + 0.4 * Math.sin(t * 2 + idx));
       ctx.fillStyle = tint;
       ctx.beginPath();
@@ -287,7 +361,7 @@
     ctx.restore();
   }
 
-  // Reusable Golden EN Key Drawing
+  // Reusable Golden EN Key Drawing (kept cleanly inside bounds)
   function drawGoldenKey(cx, cy, scale, rotation, glowAlpha = 0.6) {
     ctx.save();
     ctx.translate(cx, cy);
@@ -295,12 +369,12 @@
     ctx.scale(scale, scale);
 
     // Outer Aura
-    const gradGlow = ctx.createRadialGradient(0, 0, 10, 0, 0, 180);
+    const gradGlow = ctx.createRadialGradient(0, 0, 10, 0, 0, 165);
     gradGlow.addColorStop(0, `rgba(255, 209, 102, ${glowAlpha})`);
     gradGlow.addColorStop(1, 'rgba(255, 209, 102, 0)');
     ctx.fillStyle = gradGlow;
     ctx.beginPath();
-    ctx.arc(0, 0, 180, 0, Math.PI * 2);
+    ctx.arc(0, 0, 165, 0, Math.PI * 2);
     ctx.fill();
 
     // Key Metallic Gradient
@@ -315,33 +389,33 @@
 
     // Key Bow (Ring)
     ctx.beginPath();
-    ctx.arc(-65, 0, 52, 0, Math.PI * 2);
+    ctx.arc(-62, 0, 50, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Inner dark cutout in bow
+    // Inner cutout in bow
     ctx.fillStyle = '#141d38';
     ctx.beginPath();
-    ctx.arc(-65, 0, 32, 0, Math.PI * 2);
+    ctx.arc(-62, 0, 31, 0, Math.PI * 2);
     ctx.fill();
 
     // "EN" Engraved Inside Key Ring
     ctx.fillStyle = '#ffd166';
-    ctx.font = '900 26px Montserrat, sans-serif';
+    ctx.font = '900 25px Montserrat, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('EN', -65, 2);
+    ctx.fillText('EN', -62, 2);
 
     // Key Shaft
     ctx.fillStyle = goldGrad;
-    roundRect(ctx, -18, -11, 145, 22, 8);
+    roundRect(ctx, -16, -11, 140, 22, 8);
     ctx.fill();
     ctx.stroke();
 
     // Key Teeth
-    roundRect(ctx, 72, 8, 16, 28, 4);
+    roundRect(ctx, 70, 8, 16, 26, 4);
     ctx.fill();
-    roundRect(ctx, 102, 8, 18, 36, 4);
+    roundRect(ctx, 98, 8, 18, 34, 4);
     ctx.fill();
 
     ctx.restore();
@@ -350,10 +424,8 @@
   // Stylized Flat World Landmark Silhouettes for Scene 2
   function drawWorldSkyline(scrollOffset) {
     ctx.save();
-    const baseY = 760;
+    const baseY = 745;
     ctx.fillStyle = '#1b294b';
-
-    // Horizon ground
     ctx.fillRect(0, baseY, W, H - baseY);
 
     const drawSet = (offsetX) => {
@@ -362,85 +434,83 @@
 
       // 1. London Big Ben
       ctx.fillStyle = '#22335c';
-      ctx.fillRect(140, baseY - 260, 48, 260);
+      ctx.fillRect(140, baseY - 245, 48, 245);
       ctx.fillStyle = '#2b4073';
-      ctx.fillRect(134, baseY - 285, 60, 45);
+      ctx.fillRect(134, baseY - 270, 60, 42);
       ctx.beginPath();
-      ctx.moveTo(134, baseY - 285);
-      ctx.lineTo(164, baseY - 345);
-      ctx.lineTo(194, baseY - 285);
+      ctx.moveTo(134, baseY - 270);
+      ctx.lineTo(164, baseY - 325);
+      ctx.lineTo(194, baseY - 270);
       ctx.fill();
       ctx.fillStyle = '#ffd166';
       ctx.beginPath();
-      ctx.arc(164, baseY - 262, 13, 0, Math.PI * 2);
+      ctx.arc(164, baseY - 248, 12, 0, Math.PI * 2);
       ctx.fill();
 
       // 2. London Eye Wheel
       ctx.strokeStyle = '#334d8a';
       ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.arc(310, baseY - 135, 105, 0, Math.PI * 2);
+      ctx.arc(310, baseY - 130, 100, 0, Math.PI * 2);
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(310, baseY - 135);
+      ctx.moveTo(310, baseY - 130);
       ctx.lineTo(270, baseY);
-      ctx.moveTo(310, baseY - 135);
+      ctx.moveTo(310, baseY - 130);
       ctx.lineTo(350, baseY);
       ctx.stroke();
 
       // 3. Paris Eiffel Tower
       ctx.fillStyle = '#253866';
       ctx.beginPath();
-      ctx.moveTo(560, baseY - 340);
+      ctx.moveTo(560, baseY - 320);
       ctx.lineTo(500, baseY);
       ctx.lineTo(530, baseY);
-      ctx.lineTo(560, baseY - 110);
+      ctx.lineTo(560, baseY - 105);
       ctx.lineTo(590, baseY);
       ctx.lineTo(620, baseY);
       ctx.closePath();
       ctx.fill();
-      ctx.fillRect(528, baseY - 135, 64, 14);
-      ctx.fillRect(542, baseY - 225, 36, 12);
+      ctx.fillRect(528, baseY - 130, 64, 14);
+      ctx.fillRect(542, baseY - 215, 36, 12);
 
-      // 4. New York Skyscrapers & Statue Silhouette
+      // 4. New York Skyscrapers
       ctx.fillStyle = '#1e2e54';
-      ctx.fillRect(790, baseY - 290, 65, 290);
-      ctx.fillRect(835, baseY - 330, 22, 40);
-      ctx.fillRect(844, baseY - 375, 4, 45);
-      ctx.fillRect(875, baseY - 210, 55, 210);
-      // Lit windows
+      ctx.fillRect(790, baseY - 275, 65, 275);
+      ctx.fillRect(835, baseY - 315, 22, 40);
+      ctx.fillRect(844, baseY - 355, 4, 40);
+      ctx.fillRect(875, baseY - 200, 55, 200);
       ctx.fillStyle = '#ffd166';
-      for (let wy = baseY - 260; wy < baseY - 40; wy += 32) {
+      for (let wy = baseY - 245; wy < baseY - 35; wy += 32) {
         ctx.fillRect(805, wy, 10, 14);
         ctx.fillRect(830, wy, 10, 14);
       }
 
-      // 5. Tokyo Pagoda & Mount Fuji
+      // 5. Mount Fuji
       ctx.fillStyle = '#273c6e';
       ctx.beginPath();
-      ctx.moveTo(1160, baseY - 210);
+      ctx.moveTo(1160, baseY - 200);
       ctx.lineTo(1010, baseY);
       ctx.lineTo(1350, baseY);
-      ctx.lineTo(1200, baseY - 210);
+      ctx.lineTo(1200, baseY - 200);
       ctx.closePath();
       ctx.fill();
-      // Snow cap
       ctx.fillStyle = '#e2e8f0';
       ctx.beginPath();
-      ctx.moveTo(1160, baseY - 210);
-      ctx.lineTo(1122, baseY - 155);
-      ctx.lineTo(1155, baseY - 168);
-      ctx.lineTo(1180, baseY - 150);
-      ctx.lineTo(1200, baseY - 165);
-      ctx.lineTo(1238, baseY - 155);
-      ctx.lineTo(1200, baseY - 210);
+      ctx.moveTo(1160, baseY - 200);
+      ctx.lineTo(1122, baseY - 148);
+      ctx.lineTo(1155, baseY - 160);
+      ctx.lineTo(1180, baseY - 144);
+      ctx.lineTo(1200, baseY - 158);
+      ctx.lineTo(1238, baseY - 148);
+      ctx.lineTo(1200, baseY - 200);
       ctx.closePath();
       ctx.fill();
 
       // 6. Sydney Opera Shells
       ctx.fillStyle = '#2e4680';
       [1480, 1545, 1605].forEach((sx, i) => {
-        const h = 115 - i * 18;
+        const h = 110 - i * 16;
         ctx.beginPath();
         ctx.moveTo(sx, baseY);
         ctx.quadraticCurveTo(sx + 20, baseY - h, sx + 85, baseY - h * 0.85);
@@ -458,91 +528,91 @@
     ctx.restore();
   }
 
-  // Flat 2D Character Avatar Card (TikTok Clean Vector Style)
+  // Flat 2D Character Avatar Card
   function drawStudentCard(x, y, scale, name, country, flagColors, skinColor, hairColor, shirtColor, msg, bobPhase) {
     ctx.save();
-    const bob = Math.sin(bobPhase) * 8;
+    const bob = Math.sin(bobPhase) * 7;
     ctx.translate(x, y + bob);
     ctx.scale(scale, scale);
 
     // Card Background
-    ctx.fillStyle = 'rgba(22, 33, 62, 0.92)';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.fillStyle = 'rgba(22, 33, 62, 0.94)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
     ctx.lineWidth = 3;
-    roundRect(ctx, -150, -170, 300, 310, 26);
+    roundRect(ctx, -145, -160, 290, 295, 24);
     ctx.fill();
     ctx.stroke();
 
     // Top Video Call Header Bar
     ctx.fillStyle = '#06d6a0';
     ctx.beginPath();
-    ctx.arc(-115, -138, 7, 0, Math.PI * 2);
+    ctx.arc(-112, -130, 7, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#cbd5e1';
     ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`${name} • ${country}`, -96, -132);
+    ctx.fillText(`${name} • ${country}`, -94, -124);
 
     // Mini Flag Badge
-    const fw = 30, fh = 20;
+    const fw = 28, fh = 18;
     flagColors.forEach((col, i) => {
       ctx.fillStyle = col;
-      ctx.fillRect(98, -148 + i * (fh / flagColors.length), fw, fh / flagColors.length);
+      ctx.fillRect(94, -139 + i * (fh / flagColors.length), fw, fh / flagColors.length);
     });
 
     // Character Circular Frame
     ctx.save();
     ctx.beginPath();
-    ctx.arc(0, -25, 76, 0, Math.PI * 2);
+    ctx.arc(0, -24, 72, 0, Math.PI * 2);
     ctx.clip();
 
     ctx.fillStyle = '#2a3f75';
-    ctx.fillRect(-80, -105, 160, 160);
+    ctx.fillRect(-76, -100, 152, 152);
 
     // Shoulders / Shirt
     ctx.fillStyle = shirtColor;
     ctx.beginPath();
-    ctx.arc(0, 62, 58, Math.PI, 0);
+    ctx.arc(0, 58, 55, Math.PI, 0);
     ctx.fill();
 
     // Neck & Head
     ctx.fillStyle = skinColor;
-    ctx.fillRect(-13, -4, 26, 24);
+    ctx.fillRect(-12, -4, 24, 22);
     ctx.beginPath();
-    ctx.arc(0, -32, 34, 0, Math.PI * 2);
+    ctx.arc(0, -30, 32, 0, Math.PI * 2);
     ctx.fill();
 
     // Hair
     ctx.fillStyle = hairColor;
     ctx.beginPath();
-    ctx.arc(0, -38, 36, Math.PI * 0.95, Math.PI * 2.05);
+    ctx.arc(0, -36, 34, Math.PI * 0.95, Math.PI * 2.05);
     ctx.fill();
 
     // Friendly Eyes & Smile
     ctx.fillStyle = '#1e293b';
     ctx.beginPath();
-    ctx.arc(-12, -32, 4, 0, Math.PI * 2);
-    ctx.arc(12, -32, 4, 0, Math.PI * 2);
+    ctx.arc(-11, -30, 4, 0, Math.PI * 2);
+    ctx.arc(11, -30, 4, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.strokeStyle = '#1e293b';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(0, -23, 11, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.arc(0, -21, 10, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
 
     ctx.restore();
 
-    // Speech Bubble Pill at Bottom of Card
+    // Speech Bubble Pill
     ctx.fillStyle = '#ffd166';
-    roundRect(ctx, -122, 68, 244, 48, 24);
+    roundRect(ctx, -118, 64, 236, 44, 22);
     ctx.fill();
 
     ctx.fillStyle = '#0f172a';
-    ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '800 19px "Plus Jakarta Sans", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(msg, 0, 99);
+    ctx.fillText(msg, 0, 92);
 
     ctx.restore();
   }
@@ -551,7 +621,6 @@
   // SCENE 1: INTRO (0:00 - 0:15)
   // ==========================================
   function renderScene1(t) {
-    // Rich Deep Twilight Gradient
     const bg = ctx.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, '#0b1124');
     bg.addColorStop(1, '#182449');
@@ -561,42 +630,42 @@
     drawParticles(t, '#ffd166');
 
     // Top Team Tag Pill
-    const tagAlpha = smoothstep(0.3, 1.2, t);
+    const tagAlpha = smoothstep(0.2, 1.0, t);
     ctx.save();
     ctx.globalAlpha = tagAlpha;
     ctx.fillStyle = 'rgba(255, 209, 102, 0.15)';
     ctx.strokeStyle = '#ffd166';
     ctx.lineWidth = 2;
-    roundRect(ctx, W / 2 - 210, 72, 420, 48, 24);
+    roundRect(ctx, W / 2 - 210, 64, 420, 46, 23);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#ffd166';
-    ctx.font = '800 20px Montserrat, sans-serif';
+    ctx.font = '800 19px Montserrat, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('ENGLISH QUEST GUIDE • TEAM', W / 2, 103);
+    ctx.fillText('ENGLISH QUEST GUIDE • TEAM', W / 2, 94);
     ctx.restore();
 
-    // Door Opening Progress (starts opening around t = 5.5s)
+    // Door Opening Progress
     const doorOpen = smoothstep(5.5, 10.5, t);
-    const doorW = 290;
-    const doorH = 440;
-    const doorX = W / 2 + 260;
-    const doorY = 250;
+    const doorW = 280;
+    const doorH = 420;
+    const doorX = W / 2 + 240;
+    const doorY = 230;
 
-    // Radiant Light Rays spilling from the doorway
+    // Radiant Light Rays spilling from doorway
     if (doorOpen > 0.01) {
       ctx.save();
       const rayGrad = ctx.createRadialGradient(
         doorX + doorW / 2, doorY + doorH / 2, 20,
-        doorX + doorW / 2, doorY + doorH / 2, 680 * doorOpen
+        doorX + doorW / 2, doorY + doorH / 2, 620 * doorOpen
       );
       rayGrad.addColorStop(0, `rgba(255, 243, 176, ${0.85 * doorOpen})`);
       rayGrad.addColorStop(0.4, `rgba(6, 214, 160, ${0.28 * doorOpen})`);
       rayGrad.addColorStop(1, 'rgba(6, 214, 160, 0)');
       ctx.fillStyle = rayGrad;
       ctx.beginPath();
-      ctx.arc(doorX + doorW / 2, doorY + doorH / 2, 680 * doorOpen, 0, Math.PI * 2);
+      ctx.arc(doorX + doorW / 2, doorY + doorH / 2, 620 * doorOpen, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -616,24 +685,23 @@
     roundRect(ctx, doorX, doorY, doorW, doorH, 10);
     ctx.fill();
 
-    // Stylized Globe Silhouette inside the open door
+    // Stylized Globe Silhouette inside open door
     ctx.save();
     ctx.beginPath();
     roundRect(ctx, doorX, doorY, doorW, doorH, 10);
     ctx.clip();
     ctx.fillStyle = 'rgba(255,255,255,0.45)';
     ctx.beginPath();
-    ctx.arc(doorX + doorW / 2, doorY + 230 + (1 - doorOpen) * 60, 105, 0, Math.PI * 2);
+    ctx.arc(doorX + doorW / 2, doorY + 215 + (1 - doorOpen) * 55, 100, 0, Math.PI * 2);
     ctx.fill();
-    // Continents shapes
     ctx.fillStyle = '#059669';
     ctx.beginPath();
-    ctx.arc(doorX + doorW / 2 - 28, doorY + 210, 36, 0, Math.PI * 2);
-    ctx.arc(doorX + doorW / 2 + 34, doorY + 245, 42, 0, Math.PI * 2);
+    ctx.arc(doorX + doorW / 2 - 26, doorY + 195, 34, 0, Math.PI * 2);
+    ctx.arc(doorX + doorW / 2 + 32, doorY + 230, 40, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // Swinging Door Leaf (3D perspective foreshortening)
+    // Swinging Door Leaf
     const leafScaleX = Math.cos(doorOpen * Math.PI * 0.44);
     ctx.save();
     ctx.translate(doorX, doorY);
@@ -645,56 +713,55 @@
     ctx.fill();
     ctx.stroke();
 
-    // Decorative Door Panels
     ctx.strokeStyle = 'rgba(255, 209, 102, 0.35)';
     ctx.lineWidth = 3;
-    roundRect(ctx, 28, 32, doorW - 56, 160, 8);
+    roundRect(ctx, 26, 30, doorW - 52, 150, 8);
     ctx.stroke();
-    roundRect(ctx, 28, 225, doorW - 56, 175, 8);
+    roundRect(ctx, 26, 215, doorW - 52, 165, 8);
     ctx.stroke();
 
     // Keyhole Lock on Door
     ctx.fillStyle = '#ffd166';
     ctx.beginPath();
-    ctx.arc(doorW - 44, 215, 11, 0, Math.PI * 2);
+    ctx.arc(doorW - 42, 205, 11, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(doorW - 49, 215);
-    ctx.lineTo(doorW - 39, 215);
-    ctx.lineTo(doorW - 36, 238);
-    ctx.lineTo(doorW - 52, 238);
+    ctx.moveTo(doorW - 47, 205);
+    ctx.lineTo(doorW - 37, 205);
+    ctx.lineTo(doorW - 34, 228);
+    ctx.lineTo(doorW - 50, 228);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
     ctx.restore();
 
     // Left Side: Team Logo & Title
-    const logoScale = easeOutBack(clamp(t / 1.4, 0, 1));
+    const logoScale = easeOutBack(clamp(t / 1.3, 0, 1));
     ctx.save();
-    ctx.translate(540, 320);
+    ctx.translate(540, 305);
     ctx.scale(logoScale, logoScale);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 84px Montserrat, sans-serif';
+    ctx.font = '900 80px Montserrat, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('THE', 0, -45);
+    ctx.fillText('THE', 0, -42);
 
     ctx.fillStyle = '#ffd166';
-    ctx.font = '900 94px Montserrat, sans-serif';
+    ctx.font = '900 90px Montserrat, sans-serif';
     ctx.fillText('KEYHOLDERS', 0, 48);
 
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Unlocking Borders • Connecting Minds', 0, 108);
+    ctx.font = '600 25px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Unlocking Borders • Connecting Minds', 0, 104);
     ctx.restore();
 
-    // Animated Golden Key Flying to Lock and Turning
+    // Animated Golden Key (safely framed inside canvas)
     const flyProgress = smoothstep(1.8, 5.2, t);
     const turnProgress = smoothstep(5.0, 6.2, t);
-    const keyX = lerp(540, doorX + 185, flyProgress);
-    const keyY = lerp(580, doorY + 218, flyProgress) + Math.sin(t * 3) * (1 - flyProgress) * 12;
-    const keyRot = lerp(-0.25, 0, flyProgress) + Math.sin(turnProgress * Math.PI) * 0.45;
-    const keyScale = lerp(1.15, 0.82, flyProgress);
+    const keyX = lerp(540, doorX + 175, flyProgress);
+    const keyY = lerp(540, doorY + 208, flyProgress) + Math.sin(t * 3) * (1 - flyProgress) * 10;
+    const keyRot = lerp(-0.2, 0, flyProgress) + Math.sin(turnProgress * Math.PI) * 0.45;
+    const keyScale = lerp(1.05, 0.8, flyProgress);
 
     drawGoldenKey(keyX, keyY, keyScale, keyRot, 0.55 + doorOpen * 0.35);
   }
@@ -703,7 +770,6 @@
   // SCENE 2: COMMUNICATION & TRAVEL (0:15 - 0:30)
   // ==========================================
   function renderScene2(localT) {
-    // Sky Gradient
     const sky = ctx.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, '#0f1c3f');
     sky.addColorStop(0.65, '#1d356e');
@@ -711,38 +777,36 @@
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    // Soft Glowing World Grid Arcs in Background
+    // Soft Glowing World Grid Arcs
     ctx.save();
     ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(W / 2, 820, 620, Math.PI, 0);
+    ctx.arc(W / 2, 790, 600, Math.PI, 0);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(W / 2, 820, 460, Math.PI, 0);
+    ctx.arc(W / 2, 790, 440, Math.PI, 0);
     ctx.stroke();
     ctx.restore();
 
     // Moving World Landmarks Skyline
     drawWorldSkyline(localT * 95);
 
-    // Animated Paper/Vector Airplane Flying Across the Sky
-    const planeProgress = (localT / 15);
-    const planeX = lerp(-150, W + 200, planeProgress);
-    const planeY = 175 - Math.sin(planeProgress * Math.PI) * 75;
+    // Animated Vector Airplane Flying Across the Sky
+    const planeProgress = localT / 15;
+    const planeX = lerp(-120, W + 160, planeProgress);
+    const planeY = 165 - Math.sin(planeProgress * Math.PI) * 65;
 
-    // Dashed Flight Trail
     ctx.save();
     ctx.strokeStyle = 'rgba(255, 209, 102, 0.55)';
     ctx.lineWidth = 4;
     ctx.setLineDash([14, 14]);
     ctx.beginPath();
-    ctx.moveTo(0, 175);
+    ctx.moveTo(0, 165);
     ctx.quadraticCurveTo(W / 2, 65, planeX - 30, planeY);
     ctx.stroke();
     ctx.restore();
 
-    // Plane Icon
     ctx.save();
     ctx.translate(planeX, planeY);
     ctx.rotate(-0.08 * Math.cos(planeProgress * Math.PI));
@@ -768,7 +832,7 @@
     if (beamAlpha > 0) {
       ctx.save();
       ctx.globalAlpha = beamAlpha;
-      const gradLine = ctx.createLinearGradient(420, 450, 1500, 450);
+      const gradLine = ctx.createLinearGradient(420, 415, 1500, 415);
       gradLine.addColorStop(0, '#06d6a0');
       gradLine.addColorStop(0.5, '#ffd166');
       gradLine.addColorStop(1, '#38bdf8');
@@ -777,33 +841,33 @@
       ctx.setLineDash([12, 10]);
       ctx.lineDashOffset = -localT * 45;
       ctx.beginPath();
-      ctx.moveTo(420, 430);
-      ctx.quadraticCurveTo(W / 2, 310, 1500, 430);
+      ctx.moveTo(420, 400);
+      ctx.quadraticCurveTo(W / 2, 285, 1500, 400);
       ctx.stroke();
       ctx.restore();
     }
 
-    // Three International Students Video-Chatting
+    // Three International Students Video-Chatting (safely above subtitles)
     const c1 = easeOutBack(clamp((localT - 0.3) / 1.0, 0, 1));
     const c2 = easeOutBack(clamp((localT - 0.8) / 1.0, 0, 1));
     const c3 = easeOutBack(clamp((localT - 1.3) / 1.0, 0, 1));
 
     drawStudentCard(
-      420, 465, c1,
+      420, 435, c1,
       'Liam', 'UK', ['#012169', '#ffffff', '#c8102e'],
       '#f8c291', '#4a3525', '#38bdf8',
       '"Hello from London!"', localT * 2.4
     );
 
     drawStudentCard(
-      960, 425, c2 * 1.06,
+      960, 400, c2 * 1.05,
       'Amina', 'KZ', ['#00afca', '#ffd166', '#00afca'],
       '#f3a683', '#1e272e', '#06d6a0',
       '"Let’s explore together!"', localT * 2.4 + 1.5
     );
 
     drawStudentCard(
-      1500, 465, c3,
+      1500, 435, c3,
       'Kenji', 'JP', ['#ffffff', '#bc002d', '#ffffff'],
       '#f7d794', '#192a56', '#f43f5e',
       '"Nice to meet you!"', localT * 2.4 + 3.0
@@ -811,13 +875,13 @@
 
     // Top Scene Badge
     ctx.save();
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
-    roundRect(ctx, 70, 55, 370, 52, 26);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+    roundRect(ctx, 70, 52, 370, 50, 25);
     ctx.fill();
     ctx.fillStyle = '#06d6a0';
-    ctx.font = '800 20px Montserrat, sans-serif';
+    ctx.font = '800 19px Montserrat, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('🌍  GLOBAL FRIENDSHIP & TRAVEL', 98, 88);
+    ctx.fillText('🌍  GLOBAL FRIENDSHIP & TRAVEL', 96, 84);
     ctx.restore();
   }
 
@@ -825,7 +889,6 @@
   // SCENE 3: FUTURE, TECH, SCIENCE & CAREERS (0:30 - 0:45)
   // ==========================================
   function renderScene3(localT) {
-    // Sleek Modern Tech Background
     const bg = ctx.createLinearGradient(0, 0, W, H);
     bg.addColorStop(0, '#0a0f1f');
     bg.addColorStop(0.5, '#131c38');
@@ -858,112 +921,104 @@
     ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 2;
-    roundRect(ctx, W / 2 - 240, 55, 480, 50, 25);
+    roundRect(ctx, W / 2 - 240, 52, 480, 48, 24);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#38bdf8';
-    ctx.font = '800 20px Montserrat, sans-serif';
+    ctx.font = '800 19px Montserrat, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('🚀  LANGUAGE OF THE FUTURE', W / 2, 87);
+    ctx.fillText('🚀  LANGUAGE OF THE FUTURE', W / 2, 83);
     ctx.restore();
 
-    // 4 Interactive Bento Cards (Tech, Science, Movies/Gaming, Universities/Careers)
+    // 4 Well-Spaced Bento Cards (properly centered with clean margins)
     const cards = [
       {
-        x: 310, y: 460, delay: 0.2, accent: '#38bdf8',
+        x: 315, y: 430, delay: 0.2, accent: '#38bdf8',
         title: 'TECHNOLOGY', sub: 'AI, Coding & Innovation',
         drawIcon: (t) => {
-          // Laptop & Code Brackets
           ctx.fillStyle = '#1e293b';
-          roundRect(ctx, -75, -55, 150, 95, 12);
+          roundRect(ctx, -70, -50, 140, 88, 12);
           ctx.fill();
           ctx.strokeStyle = '#38bdf8';
           ctx.lineWidth = 4;
           ctx.stroke();
-          // Base
           ctx.fillStyle = '#94a3b8';
-          roundRect(ctx, -95, 42, 190, 14, 6);
+          roundRect(ctx, -88, 40, 176, 13, 6);
           ctx.fill();
-          // Animated Code Text
           ctx.fillStyle = '#38bdf8';
-          ctx.font = '900 34px monospace';
+          ctx.font = '900 32px monospace';
           ctx.textAlign = 'center';
-          ctx.fillText('</EN>', 0, 2 + Math.sin(t * 4) * 4);
+          ctx.fillText('</EN>', 0, 2 + Math.sin(t * 4) * 3);
         }
       },
       {
-        x: 743, y: 460, delay: 0.6, accent: '#06d6a0',
+        x: 745, y: 430, delay: 0.6, accent: '#06d6a0',
         title: 'SCIENCE', sub: 'Global Research & Discovery',
         drawIcon: (t) => {
-          // Orbiting Atom
           ctx.strokeStyle = '#06d6a0';
           ctx.lineWidth = 4;
           for (let i = 0; i < 3; i++) {
             ctx.save();
             ctx.rotate((i * Math.PI) / 3 + t * 0.6);
             ctx.beginPath();
-            ctx.ellipse(0, 0, 72, 26, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, 68, 24, 0, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
           }
           ctx.fillStyle = '#ffd166';
           ctx.beginPath();
-          ctx.arc(0, 0, 16, 0, Math.PI * 2);
+          ctx.arc(0, 0, 15, 0, Math.PI * 2);
           ctx.fill();
         }
       },
       {
-        x: 1176, y: 460, delay: 1.0, accent: '#f43f5e',
+        x: 1175, y: 430, delay: 1.0, accent: '#f43f5e',
         title: 'MOVIES & GAMES', sub: 'Original Culture & Media',
         drawIcon: (t) => {
-          // Cinema Clapper / Play Screen
           ctx.fillStyle = '#f43f5e';
-          roundRect(ctx, -72, -50, 144, 100, 20);
+          roundRect(ctx, -68, -46, 136, 92, 18);
           ctx.fill();
           const pulse = 1 + Math.sin(t * 5) * 0.08;
           ctx.save();
           ctx.scale(pulse, pulse);
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.moveTo(-16, -24);
-          ctx.lineTo(28, 0);
-          ctx.lineTo(-16, 24);
+          ctx.moveTo(-15, -22);
+          ctx.lineTo(26, 0);
+          ctx.lineTo(-15, 22);
           ctx.closePath();
           ctx.fill();
           ctx.restore();
         }
       },
       {
-        x: 1610, y: 460, delay: 1.4, accent: '#ffd166',
+        x: 1605, y: 430, delay: 1.4, accent: '#ffd166',
         title: 'UNIVERSITIES', sub: 'Top Degrees & Dream Careers',
         drawIcon: (t) => {
-          // Graduation Cap
-          const hover = Math.sin(t * 3) * 5;
+          const hover = Math.sin(t * 3) * 4;
           ctx.save();
           ctx.translate(0, hover);
           ctx.fillStyle = '#ffd166';
           ctx.beginPath();
-          ctx.moveTo(0, -52);
-          ctx.lineTo(85, -14);
-          ctx.lineTo(0, 24);
-          ctx.lineTo(-85, -14);
+          ctx.moveTo(0, -48);
+          ctx.lineTo(80, -12);
+          ctx.lineTo(0, 22);
+          ctx.lineTo(-80, -12);
           ctx.closePath();
           ctx.fill();
-          // Cap Base
           ctx.fillStyle = '#f59e0b';
           ctx.beginPath();
-          ctx.moveTo(-45, 6);
-          ctx.lineTo(-45, 36);
-          ctx.quadraticCurveTo(0, 56, 45, 36);
-          ctx.lineTo(45, 6);
+          ctx.moveTo(-42, 6);
+          ctx.lineTo(-42, 34);
+          ctx.quadraticCurveTo(0, 52, 42, 34);
+          ctx.lineTo(42, 6);
           ctx.fill();
-          // Tassel
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 4;
           ctx.beginPath();
-          ctx.moveTo(0, -14);
-          ctx.lineTo(68, 12);
-          ctx.lineTo(68, 42);
+          ctx.moveTo(0, -12);
+          ctx.lineTo(64, 12);
+          ctx.lineTo(64, 40);
           ctx.stroke();
           ctx.restore();
         }
@@ -972,48 +1027,48 @@
 
     cards.forEach((c, idx) => {
       const s = easeOutBack(clamp((localT - c.delay) / 0.9, 0, 1));
-      const floatY = Math.sin(localT * 2.2 + idx * 1.3) * 8;
+      const floatY = Math.sin(localT * 2.2 + idx * 1.3) * 7;
 
       ctx.save();
       ctx.translate(c.x, c.y + floatY);
       ctx.scale(s, s);
 
-      // Card Body
-      ctx.fillStyle = 'rgba(20, 30, 58, 0.92)';
+      // Card Body (360x440 -> leaves clean space top & bottom)
+      ctx.fillStyle = 'rgba(20, 30, 58, 0.94)';
       ctx.strokeStyle = c.accent;
       ctx.lineWidth = 3;
-      roundRect(ctx, -185, -240, 370, 480, 30);
+      roundRect(ctx, -180, -220, 360, 440, 28);
       ctx.fill();
       ctx.stroke();
 
       // Top Accent Glow Strip
       ctx.fillStyle = c.accent;
-      roundRect(ctx, -60, -240, 120, 8, 4);
+      roundRect(ctx, -56, -220, 112, 8, 4);
       ctx.fill();
 
       // Icon Zone
       ctx.save();
-      ctx.translate(0, -65);
+      ctx.translate(0, -60);
       c.drawIcon(localT);
       ctx.restore();
 
       // Title & Subtitle
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 30px Montserrat, sans-serif';
+      ctx.font = '900 28px Montserrat, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(c.title, 0, 88);
+      ctx.fillText(c.title, 0, 78);
 
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(c.sub, 0, 132);
+      ctx.font = '600 19px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(c.sub, 0, 118);
 
       // Progress Level Bar at Bottom of Card
       ctx.fillStyle = 'rgba(255,255,255,0.1)';
-      roundRect(ctx, -120, 175, 240, 10, 5);
+      roundRect(ctx, -115, 160, 230, 10, 5);
       ctx.fill();
-      const fillW = 240 * smoothstep(c.delay + 0.5, c.delay + 3.5, localT);
+      const fillW = 230 * smoothstep(c.delay + 0.5, c.delay + 3.5, localT);
       ctx.fillStyle = c.accent;
-      roundRect(ctx, -120, 175, fillW, 10, 5);
+      roundRect(ctx, -115, 160, fillW, 10, 5);
       ctx.fill();
 
       ctx.restore();
@@ -1024,7 +1079,6 @@
   // SCENE 4: FINALE & MOTTO (0:45 - 1:00)
   // ==========================================
   function renderScene4(localT) {
-    // Grand Finale Deep Royal Gradient
     const bg = ctx.createRadialGradient(W / 2, H / 2 - 60, 80, W / 2, H / 2, 1150);
     bg.addColorStop(0, '#1e3268');
     bg.addColorStop(0.55, '#101a38');
@@ -1034,20 +1088,20 @@
 
     drawParticles(localT, '#ffd166');
 
-    // Subtle Rotating Sunburst Rays Behind Emblem
+    // Rotating Sunburst Rays Behind Emblem
     ctx.save();
-    ctx.translate(W / 2, 260);
+    ctx.translate(W / 2, 245);
     ctx.rotate(localT * 0.12);
     for (let i = 0; i < 12; i++) {
       ctx.rotate((Math.PI * 2) / 12);
-      const rayGrad = ctx.createLinearGradient(0, 0, 0, 520);
+      const rayGrad = ctx.createLinearGradient(0, 0, 0, 480);
       rayGrad.addColorStop(0, 'rgba(255, 209, 102, 0.12)');
       rayGrad.addColorStop(1, 'rgba(255, 209, 102, 0)');
       ctx.fillStyle = rayGrad;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(-45, 520);
-      ctx.lineTo(45, 520);
+      ctx.lineTo(-42, 480);
+      ctx.lineTo(42, 480);
       ctx.closePath();
       ctx.fill();
     }
@@ -1055,39 +1109,39 @@
 
     // Central Golden EN Key Emblem
     const emblemScale = easeOutBack(clamp(localT / 1.1, 0, 1));
-    drawGoldenKey(W / 2, 215 + Math.sin(localT * 2.5) * 6, emblemScale * 0.95, 0, 0.75);
+    drawGoldenKey(W / 2, 205 + Math.sin(localT * 2.5) * 6, emblemScale * 0.92, 0, 0.75);
 
     // Team Logo Title
     const titleAlpha = smoothstep(0.4, 1.3, localT);
     ctx.save();
     ctx.globalAlpha = titleAlpha;
     ctx.fillStyle = '#ffd166';
-    ctx.font = '900 72px Montserrat, sans-serif';
+    ctx.font = '900 70px Montserrat, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('THE KEYHOLDERS', W / 2, 395);
+    ctx.fillText('THE KEYHOLDERS', W / 2, 375);
     ctx.restore();
 
-    // Bold Motto Card
+    // Bold Motto Card (positioned cleanly above subtitles)
     const mottoScale = easeOutBack(clamp((localT - 1.2) / 1.1, 0, 1));
     ctx.save();
-    ctx.translate(W / 2, 605);
+    ctx.translate(W / 2, 570);
     ctx.scale(mottoScale, mottoScale);
 
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
     ctx.strokeStyle = 'rgba(255, 209, 102, 0.65)';
     ctx.lineWidth = 4;
-    roundRect(ctx, -680, -125, 1360, 240, 32);
+    roundRect(ctx, -660, -110, 1320, 220, 30);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 44px Montserrat, sans-serif';
+    ctx.font = '800 42px Montserrat, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('“ONE LANGUAGE OPENS', 0, -32);
+    ctx.fillText('“ONE LANGUAGE OPENS', 0, -24);
 
     ctx.fillStyle = '#06d6a0';
-    ctx.font = '900 54px Montserrat, sans-serif';
-    ctx.fillText('A THOUSAND DOORS!”', 0, 46);
+    ctx.font = '900 52px Montserrat, sans-serif';
+    ctx.fillText('A THOUSAND DOORS!”', 0, 50);
     ctx.restore();
   }
 
@@ -1103,7 +1157,6 @@
       }
     });
 
-    // Intro fade-in & Final fade-out
     if (t < 0.6) {
       ctx.fillStyle = `rgba(9, 13, 26, ${1 - t / 0.6})`;
       ctx.fillRect(0, 0, W, H);
@@ -1124,36 +1177,20 @@
       subtitleBox.style.transform = 'translateX(-50%) translateY(0px)';
     } else {
       subtitleBox.style.opacity = '0';
-      subtitleBox.style.transform = 'translateX(-50%) translateY(10px)';
+      subtitleBox.style.transform = 'translateX(-50%) translateY(8px)';
     }
   }
 
   function formatTime(sec) {
-    const s = Math.floor(sec);
+    const s = Math.floor(clamp(sec, 0, TOTAL_DURATION));
     const mins = String(Math.floor(s / 60)).padStart(2, '0');
     const secs = String(s % 60).padStart(2, '0');
     return `${mins}:${secs}`;
   }
 
-  function renderFrame(timestamp) {
-    if (!lastTimestamp) lastTimestamp = timestamp;
-    const dt = (timestamp - lastTimestamp) / 1000;
-    lastTimestamp = timestamp;
-
-    if (isPlaying) {
-      elapsed += dt;
-      if (elapsed >= TOTAL_DURATION) {
-        elapsed = TOTAL_DURATION;
-        isPlaying = false;
-        btnPlay.textContent = 'Play';
-        controls.classList.add('paused-show');
-      }
-    }
-
-    // Clear Canvas
+  function drawCurrentFrame() {
     ctx.clearRect(0, 0, W, H);
 
-    // Route Active Scene
     if (elapsed < 15) {
       renderScene1(elapsed);
     } else if (elapsed < 30) {
@@ -1167,12 +1204,68 @@
     drawSceneTransition(elapsed);
     updateSubtitles(elapsed);
 
-    // Update UI Progress
     progressFill.style.width = `${(elapsed / TOTAL_DURATION) * 100}%`;
     timerDisplay.textContent = `${formatTime(elapsed)} / 01:00`;
-
-    requestAnimationFrame(renderFrame);
   }
+
+  function renderLoop(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const dt = (timestamp - lastTimestamp) / 1000;
+    lastTimestamp = timestamp;
+
+    if (isPlaying && !isScrubbing) {
+      elapsed += dt;
+      if (elapsed >= TOTAL_DURATION) {
+        elapsed = TOTAL_DURATION;
+        isPlaying = false;
+        btnPlay.textContent = 'Play';
+        controls.classList.add('paused-show');
+        timelineContainer.classList.add('active-show');
+      }
+    }
+
+    drawCurrentFrame();
+    requestAnimationFrame(renderLoop);
+  }
+
+  // Interactive Timeline Seeking Logic
+  function seekFromEvent(e) {
+    const rect = scrubberTrack.getBoundingClientRect();
+    const ratio = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+    elapsed = ratio * TOTAL_DURATION;
+    drawCurrentFrame();
+  }
+
+  scrubberTrack.addEventListener('mousedown', (e) => {
+    isScrubbing = true;
+    seekFromEvent(e);
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    const rect = scrubberTrack.getBoundingClientRect();
+    if (e.clientX >= rect.left && e.clientX <= rect.right && Math.abs(e.clientY - rect.top) < 40) {
+      const ratio = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+      hoverTooltip.style.left = `${e.clientX - rect.left + 24}px`;
+      hoverTooltip.textContent = formatTime(ratio * TOTAL_DURATION);
+      hoverTooltip.style.opacity = '1';
+    } else if (!isScrubbing) {
+      hoverTooltip.style.opacity = '0';
+    }
+
+    if (isScrubbing) {
+      seekFromEvent(e);
+      hoverTooltip.style.left = `${clamp(e.clientX - rect.left, 0, rect.width) + 24}px`;
+      hoverTooltip.textContent = formatTime(elapsed);
+      hoverTooltip.style.opacity = '1';
+    }
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (isScrubbing) {
+      isScrubbing = false;
+      hoverTooltip.style.opacity = '0';
+    }
+  });
 
   // Controls Logic
   function togglePlay() {
@@ -1182,6 +1275,7 @@
     isPlaying = !isPlaying;
     btnPlay.textContent = isPlaying ? 'Pause' : 'Play';
     controls.classList.toggle('paused-show', !isPlaying);
+    timelineContainer.classList.toggle('active-show', !isPlaying);
   }
 
   function restartVideo() {
@@ -1189,12 +1283,13 @@
     isPlaying = true;
     btnPlay.textContent = 'Pause';
     controls.classList.remove('paused-show');
+    timelineContainer.classList.remove('active-show');
   }
 
   function toggleUI() {
     uiHidden = !uiHidden;
     controls.classList.toggle('force-hide', uiHidden);
-    progressTrack.classList.toggle('force-hide', uiHidden);
+    timelineContainer.classList.toggle('force-hide', uiHidden);
   }
 
   btnPlay.addEventListener('click', togglePlay);
@@ -1205,6 +1300,14 @@
     if (e.code === 'Space') {
       e.preventDefault();
       togglePlay();
+    } else if (e.code === 'ArrowLeft') {
+      e.preventDefault();
+      elapsed = clamp(elapsed - 5, 0, TOTAL_DURATION);
+      drawCurrentFrame();
+    } else if (e.code === 'ArrowRight') {
+      e.preventDefault();
+      elapsed = clamp(elapsed + 5, 0, TOTAL_DURATION);
+      drawCurrentFrame();
     } else if (e.key.toLowerCase() === 'h') {
       toggleUI();
     } else if (e.key.toLowerCase() === 'r') {
@@ -1214,7 +1317,8 @@
 
   // Start immediately
   controls.classList.remove('paused-show');
-  requestAnimationFrame(renderFrame);
+  timelineContainer.classList.remove('active-show');
+  requestAnimationFrame(renderLoop);
 })();
 </script>
 </body>
