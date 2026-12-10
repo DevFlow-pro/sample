@@ -42,38 +42,9 @@
       height: 100%;
     }
 
-    /* English Subtitles Overlay */
-    #subtitle-box {
-      position: absolute;
-      bottom: 6.5%;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 80%;
-      text-align: center;
-      pointer-events: none;
-      z-index: 10;
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-
-    #subtitle-text {
-      display: inline-block;
-      background: rgba(11, 16, 30, 0.82);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      font-size: clamp(14px, 1.65vw, 30px);
-      font-weight: 600;
-      line-height: 1.38;
-      padding: 0.48em 1.15em;
-      border-radius: 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-      letter-spacing: 0.01em;
-    }
-
-    #subtitle-text .hl {
-      color: #ffd166;
-      font-weight: 700;
+    /* Hidden MP4 audio source from CapCut */
+    #voiceover-media {
+      display: none;
     }
 
     /* Bottom Interactive Timeline Scrubber */
@@ -140,7 +111,7 @@
       top: 0;
       width: 2px;
       height: 100%;
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.85);
       pointer-events: none;
     }
 
@@ -167,9 +138,10 @@
       top: 18px;
       right: 20px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(8px);
       padding: 8px 14px;
       border-radius: 12px;
@@ -180,7 +152,8 @@
     }
 
     #stage-wrapper:hover #controls,
-    #controls.paused-show {
+    #controls.paused-show,
+    #controls.recording-show {
       opacity: 1;
     }
 
@@ -193,18 +166,45 @@
       background: rgba(255, 255, 255, 0.12);
       color: #fff;
       border: none;
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 8px;
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: background 0.2s, transform 0.1s;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       background: rgba(255, 209, 102, 0.3);
       color: #ffd166;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #btn-download {
+      background: linear-gradient(135deg, #06d6a0, #059669);
+      color: #071318;
+      font-weight: 700;
+    }
+
+    #btn-download:hover:not(:disabled) {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      color: #040d10;
+    }
+
+    #btn-download.recording {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #ffffff;
+      animation: pulseRec 1.2s infinite;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.78; }
     }
 
     #timer-display {
@@ -220,25 +220,26 @@
 
 <div id="stage-wrapper">
   <div id="controls" class="paused-show">
-    <button id="btn-play">Pause</button>
+    <button id="btn-play">Play</button>
     <button id="btn-restart">Restart (R)</button>
     <button id="btn-hide" title="Press H to toggle UI">Hide UI (H)</button>
-    <span id="timer-display">00:00 / 01:00</span>
+    <button id="btn-download">⬇ Скачать видео</button>
+    <span id="timer-display">00:00 / 00:59</span>
   </div>
+
+  <!-- MP4 audio track exported from CapCut -->
+  <video id="voiceover-media" src="aud.mp4" playsinline preload="auto"></video>
 
   <canvas id="videoCanvas" width="1920" height="1080"></canvas>
-
-  <div id="subtitle-box">
-    <div id="subtitle-text"></div>
-  </div>
 
   <div id="timeline-container" class="active-show">
     <div id="hover-time-tooltip">00:00</div>
     <div id="scrubber-track">
       <div id="progress-fill"><div id="scrubber-thumb"></div></div>
-      <div class="scene-marker" style="left: 25%"></div>
-      <div class="scene-marker" style="left: 50%"></div>
-      <div class="scene-marker" style="left: 75%"></div>
+      <!-- Scene markers at 14s, 28s, 43s -->
+      <div class="scene-marker" style="left: 23.53%"></div>
+      <div class="scene-marker" style="left: 47.06%"></div>
+      <div class="scene-marker" style="left: 72.27%"></div>
     </div>
   </div>
 </div>
@@ -249,10 +250,9 @@
   const ctx = canvas.getContext('2d');
   const W = 1920;
   const H = 1080;
-  const TOTAL_DURATION = 60.0;
+  const TOTAL_DURATION = 59.5; // 58s voiceover + 1.5s smooth hold
 
-  const subtitleBox = document.getElementById('subtitle-box');
-  const subtitleText = document.getElementById('subtitle-text');
+  const mediaEl = document.getElementById('voiceover-media');
   const timelineContainer = document.getElementById('timeline-container');
   const scrubberTrack = document.getElementById('scrubber-track');
   const progressFill = document.getElementById('progress-fill');
@@ -262,54 +262,109 @@
   const btnPlay = document.getElementById('btn-play');
   const btnRestart = document.getElementById('btn-restart');
   const btnHide = document.getElementById('btn-hide');
+  const btnDownload = document.getElementById('btn-download');
 
   let elapsed = 0;
-  let isPlaying = true;
+  let isPlaying = false;
   let isScrubbing = false;
   let lastTimestamp = null;
   let uiHidden = false;
 
-  // English Subtitles synced to exact timing
+  // Web Audio & MediaRecorder state
+  let audioCtx = null;
+  let mediaSourceNode = null;
+  let streamDestNode = null;
+  let isRecording = false;
+  let mediaRecorder = null;
+  let recordedChunks = [];
+
+  // Exact English Subtitles with Highlighted Segments
   const subtitles = [
     {
-      start: 0.3,
-      end: 7.4,
-      html: 'Welcome! We are <span class="hl">The Keyholders</span>.'
+      start: 0.0,
+      end: 7.0,
+      segments: [
+        { text: 'Hello everyone! We are ', hl: false },
+        { text: 'The Keyholders', hl: true },
+        { text: ', a curious and friendly team of students who love discovering new things every single day.', hl: false }
+      ]
     },
     {
-      start: 7.5,
-      end: 14.8,
-      html: 'For us, English is not just a school subject — it is the <span class="hl">key to the entire world</span>.'
+      start: 7.0,
+      end: 14.0,
+      segments: [
+        { text: 'For us, English is not just an ordinary school subject with grammar rules — it is the ', hl: false },
+        { text: 'golden key', hl: true },
+        { text: ' that unlocks the ', hl: false },
+        { text: 'entire world.', hl: true }
+      ]
     },
     {
-      start: 15.3,
-      end: 22.3,
-      html: 'English opens the world of <span class="hl">friendship and travel</span>.'
+      start: 14.0,
+      end: 21.0,
+      segments: [
+        { text: 'With English, we can easily talk to ', hl: false },
+        { text: 'new friends', hl: true },
+        { text: ' from London, New York, or Tokyo and ', hl: false },
+        { text: 'share our own culture', hl: true },
+        { text: ' with them.', hl: false }
+      ]
     },
     {
-      start: 22.4,
-      end: 29.8,
-      html: 'It connects people from different countries and <span class="hl">breaks all borders</span>.'
+      start: 21.0,
+      end: 28.0,
+      segments: [
+        { text: 'It helps us ', hl: false },
+        { text: 'travel freely', hl: true },
+        { text: ' around the globe, understand different people ', hl: false },
+        { text: 'without any barriers', hl: true },
+        { text: ', and feel right at home anywhere on Earth.', hl: false }
+      ]
     },
     {
-      start: 30.3,
-      end: 37.8,
-      html: 'It is the language of <span class="hl">modern technology, science, movies,</span> and future careers.'
+      start: 28.0,
+      end: 36.0,
+      segments: [
+        { text: 'English is also the main language of ', hl: false },
+        { text: 'modern technology, coding, science,', hl: true },
+        { text: ' and exciting ', hl: false },
+        { text: 'video games', hl: true },
+        { text: ' that unite millions of players worldwide.', hl: false }
+      ]
     },
     {
-      start: 37.9,
-      end: 44.8,
-      html: 'It helps us <span class="hl">learn and grow</span> every day.'
+      start: 36.0,
+      end: 43.0,
+      segments: [
+        { text: 'It lets us enjoy ', hl: false },
+        { text: 'original movies', hl: true },
+        { text: ' without subtitles, study at ', hl: false },
+        { text: 'top universities', hl: true },
+        { text: ', and build our ', hl: false },
+        { text: 'dream careers', hl: true },
+        { text: ' in the future.', hl: false }
+      ]
     },
     {
-      start: 45.3,
-      end: 51.8,
-      html: 'We are ready to <span class="hl">unlock new opportunities</span>,'
+      start: 43.0,
+      end: 51.0,
+      segments: [
+        { text: 'Our team is always ready to ', hl: false },
+        { text: 'learn together', hl: true },
+        { text: ', solve creative challenges, and ', hl: false },
+        { text: 'unlock brand new opportunities', hl: true },
+        { text: ' every single step of the way.', hl: false }
+      ]
     },
     {
-      start: 51.9,
-      end: 59.5,
-      html: 'because <span class="hl">one language opens a thousand doors!</span>'
+      start: 51.0,
+      end: 59.0,
+      segments: [
+        { text: 'Join ', hl: false },
+        { text: 'The Keyholders', hl: true },
+        { text: ' on this inspiring adventure, because ', hl: false },
+        { text: 'one language truly opens a thousand doors!', hl: true }
+      ]
     }
   ];
 
@@ -337,6 +392,144 @@
     ctx.closePath();
   }
 
+  // Initialize Web Audio Routing (connects aud.mp4 to speakers + recording destination)
+  function ensureAudioGraph() {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+      mediaSourceNode = audioCtx.createMediaElementSource(mediaEl);
+      streamDestNode = audioCtx.createMediaStreamDestination();
+      mediaSourceNode.connect(audioCtx.destination);
+      mediaSourceNode.connect(streamDestNode);
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function syncMediaTime(targetSec) {
+    const clampedSec = clamp(targetSec, 0, TOTAL_DURATION);
+    if (mediaEl.readyState >= 1) {
+      const maxMedia = Number.isFinite(mediaEl.duration) ? mediaEl.duration : TOTAL_DURATION;
+      if (clampedSec < maxMedia) {
+        if (Math.abs(mediaEl.currentTime - clampedSec) > 0.04) {
+          mediaEl.currentTime = clampedSec;
+        }
+      } else if (!mediaEl.paused) {
+        mediaEl.pause();
+      }
+    }
+  }
+
+  // ==========================================
+  // ON-CANVAS SUBTITLE RENDERER (Captured in Video)
+  // ==========================================
+  function drawCanvasSubtitles(t) {
+    const active = subtitles.find((s) => t >= s.start && t < s.end);
+    if (!active) return;
+
+    // Smooth fade-in and fade-out at edges
+    const fadeIn = smoothstep(active.start, active.start + 0.25, t);
+    const fadeOut = 1 - smoothstep(active.end - 0.25, active.end, t);
+    const alpha = Math.min(fadeIn, fadeOut);
+    if (alpha <= 0.01) return;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    const fontSize = 31;
+    const lineHeight = 44;
+    const maxBoxWidth = 1520;
+    const padX = 38;
+    const padY = 20;
+
+    // Tokenize segments into words preserving highlight flags
+    const tokens = [];
+    active.segments.forEach((seg) => {
+      const parts = seg.text.split(/(\s+)/);
+      parts.forEach((part) => {
+        if (part.length > 0) {
+          tokens.push({ text: part, hl: seg.hl });
+        }
+      });
+    });
+
+    // Measure & wrap into lines
+    const lines = [];
+    let currentLine = [];
+    let currentLineWidth = 0;
+
+    tokens.forEach((tok) => {
+      ctx.font = `${tok.hl ? '700' : '600'} ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+      const w = ctx.measureText(tok.text).width;
+
+      if (currentLine.length > 0 && currentLineWidth + w > maxBoxWidth - padX * 2 && tok.text.trim() !== '') {
+        // Trim trailing space on previous line
+        if (currentLine[currentLine.length - 1].text.trim() === '') {
+          const removed = currentLine.pop();
+          ctx.font = `${removed.hl ? '700' : '600'} ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+          currentLineWidth -= ctx.measureText(removed.text).width;
+        }
+        lines.push({ tokens: currentLine, width: currentLineWidth });
+        currentLine = [];
+        currentLineWidth = 0;
+      }
+
+      if (currentLine.length === 0 && tok.text.trim() === '') return;
+
+      currentLine.push({ ...tok, width: w });
+      currentLineWidth += w;
+    });
+
+    if (currentLine.length > 0) {
+      if (currentLine[currentLine.length - 1].text.trim() === '') {
+        const removed = currentLine.pop();
+        currentLineWidth -= removed.width;
+      }
+      lines.push({ tokens: currentLine, width: currentLineWidth });
+    }
+
+    const widestLine = Math.max(...lines.map((l) => l.width), 200);
+    const boxW = widestLine + padX * 2;
+    const boxH = lines.length * lineHeight + padY * 2 - 6;
+    const boxX = (W - boxW) / 2;
+    const boxY = H - 62 - boxH + (1 - fadeIn) * 8;
+
+    // Shadow & Backdrop Box
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 10;
+    ctx.fillStyle = 'rgba(11, 16, 30, 0.86)';
+    roundRect(ctx, boxX, boxY, boxW, boxH, 16);
+    ctx.fill();
+    ctx.restore();
+
+    // Subtle Glass Border
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+    ctx.lineWidth = 2;
+    roundRect(ctx, boxX, boxY, boxW, boxH, 16);
+    ctx.stroke();
+
+    // Render Centered Lines with Highlighted Words
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+
+    lines.forEach((line, lineIdx) => {
+      let cursorX = (W - line.width) / 2;
+      const lineY = boxY + padY + lineHeight * (lineIdx + 0.45);
+
+      line.tokens.forEach((tok) => {
+        ctx.font = `${tok.hl ? '700' : '600'} ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillStyle = tok.hl ? '#ffd166' : '#ffffff';
+        ctx.fillText(tok.text, cursorX, lineY);
+        cursorX += tok.width;
+      });
+    });
+
+    ctx.restore();
+  }
+
   // Ambient floating particles
   const particles = Array.from({ length: 42 }, (_, i) => ({
     x: 80 + ((i * 197) % (W - 160)),
@@ -361,7 +554,7 @@
     ctx.restore();
   }
 
-  // Reusable Golden EN Key Drawing (kept cleanly inside bounds)
+  // Reusable Golden EN Key Drawing
   function drawGoldenKey(cx, cy, scale, rotation, glowAlpha = 0.6) {
     ctx.save();
     ctx.translate(cx, cy);
@@ -529,7 +722,7 @@
   }
 
   // Flat 2D Character Avatar Card
-  function drawStudentCard(x, y, scale, name, country, flagColors, skinColor, hairColor, shirtColor, msg, bobPhase) {
+  function drawStudentCard(x, y, scale, name, city, flagColors, skinColor, hairColor, shirtColor, msg, bobPhase) {
     ctx.save();
     const bob = Math.sin(bobPhase) * 7;
     ctx.translate(x, y + bob);
@@ -552,7 +745,7 @@
     ctx.fillStyle = '#cbd5e1';
     ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`${name} • ${country}`, -94, -124);
+    ctx.fillText(`${name} • ${city}`, -94, -124);
 
     // Mini Flag Badge
     const fw = 28, fh = 18;
@@ -618,7 +811,7 @@
   }
 
   // ==========================================
-  // SCENE 1: INTRO (0:00 - 0:15)
+  // SCENE 1: INTRO (00:00 – 00:14)
   // ==========================================
   function renderScene1(t) {
     const bg = ctx.createLinearGradient(0, 0, 0, H);
@@ -636,18 +829,18 @@
     ctx.fillStyle = 'rgba(255, 209, 102, 0.15)';
     ctx.strokeStyle = '#ffd166';
     ctx.lineWidth = 2;
-    roundRect(ctx, W / 2 - 210, 64, 420, 46, 23);
+    roundRect(ctx, W / 2 - 220, 64, 440, 46, 23);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#ffd166';
     ctx.font = '800 19px Montserrat, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('ENGLISH QUEST GUIDE • TEAM', W / 2, 94);
+    ctx.fillText('ENGLISH OLYMPIAD • TEAM', W / 2, 94);
     ctx.restore();
 
-    // Door Opening Progress
-    const doorOpen = smoothstep(5.5, 10.5, t);
+    // Door Opening Progress (synced to 00:07 - 00:13)
+    const doorOpen = smoothstep(6.2, 11.2, t);
     const doorW = 280;
     const doorH = 420;
     const doorX = W / 2 + 240;
@@ -736,7 +929,7 @@
     ctx.restore();
 
     // Left Side: Team Logo & Title
-    const logoScale = easeOutBack(clamp(t / 1.3, 0, 1));
+    const logoScale = easeOutBack(clamp(t / 1.2, 0, 1));
     ctx.save();
     ctx.translate(540, 305);
     ctx.scale(logoScale, logoScale);
@@ -752,12 +945,12 @@
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = '600 25px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Unlocking Borders • Connecting Minds', 0, 104);
+    ctx.fillText('Curious Students • Exploring the World', 0, 104);
     ctx.restore();
 
-    // Animated Golden Key (safely framed inside canvas)
-    const flyProgress = smoothstep(1.8, 5.2, t);
-    const turnProgress = smoothstep(5.0, 6.2, t);
+    // Animated Golden Key turning and unlocking the door
+    const flyProgress = smoothstep(2.2, 5.6, t);
+    const turnProgress = smoothstep(5.5, 6.7, t);
     const keyX = lerp(540, doorX + 175, flyProgress);
     const keyY = lerp(540, doorY + 208, flyProgress) + Math.sin(t * 3) * (1 - flyProgress) * 10;
     const keyRot = lerp(-0.2, 0, flyProgress) + Math.sin(turnProgress * Math.PI) * 0.45;
@@ -767,7 +960,7 @@
   }
 
   // ==========================================
-  // SCENE 2: COMMUNICATION & TRAVEL (0:15 - 0:30)
+  // SCENE 2: COMMUNICATION & TRAVEL (00:14 – 00:28)
   // ==========================================
   function renderScene2(localT) {
     const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -790,10 +983,10 @@
     ctx.restore();
 
     // Moving World Landmarks Skyline
-    drawWorldSkyline(localT * 95);
+    drawWorldSkyline(localT * 102);
 
-    // Animated Vector Airplane Flying Across the Sky
-    const planeProgress = localT / 15;
+    // Animated Vector Airplane Flying Across the Sky (14s scene duration)
+    const planeProgress = clamp(localT / 14, 0, 1);
     const planeX = lerp(-120, W + 160, planeProgress);
     const planeY = 165 - Math.sin(planeProgress * Math.PI) * 65;
 
@@ -828,7 +1021,7 @@
     ctx.restore();
 
     // Glowing Connection Beams Between Students
-    const beamAlpha = smoothstep(1.2, 2.5, localT);
+    const beamAlpha = smoothstep(1.0, 2.2, localT);
     if (beamAlpha > 0) {
       ctx.save();
       ctx.globalAlpha = beamAlpha;
@@ -847,46 +1040,46 @@
       ctx.restore();
     }
 
-    // Three International Students Video-Chatting (safely above subtitles)
-    const c1 = easeOutBack(clamp((localT - 0.3) / 1.0, 0, 1));
-    const c2 = easeOutBack(clamp((localT - 0.8) / 1.0, 0, 1));
-    const c3 = easeOutBack(clamp((localT - 1.3) / 1.0, 0, 1));
+    // Three International Students Video-Chatting (London, New York, Tokyo)
+    const c1 = easeOutBack(clamp((localT - 0.2) / 0.9, 0, 1));
+    const c2 = easeOutBack(clamp((localT - 0.7) / 0.9, 0, 1));
+    const c3 = easeOutBack(clamp((localT - 1.2) / 0.9, 0, 1));
 
     drawStudentCard(
-      420, 435, c1,
-      'Liam', 'UK', ['#012169', '#ffffff', '#c8102e'],
+      420, 425, c1,
+      'Liam', 'London', ['#012169', '#ffffff', '#c8102e'],
       '#f8c291', '#4a3525', '#38bdf8',
       '"Hello from London!"', localT * 2.4
     );
 
     drawStudentCard(
-      960, 400, c2 * 1.05,
-      'Amina', 'KZ', ['#00afca', '#ffd166', '#00afca'],
-      '#f3a683', '#1e272e', '#06d6a0',
-      '"Let’s explore together!"', localT * 2.4 + 1.5
+      960, 390, c2 * 1.05,
+      'Mia', 'New York', ['#b22234', '#ffffff', '#3c3b6e'],
+      '#f3a683', '#5c3c24', '#06d6a0',
+      '"Let’s share cultures!"', localT * 2.4 + 1.5
     );
 
     drawStudentCard(
-      1500, 435, c3,
-      'Kenji', 'JP', ['#ffffff', '#bc002d', '#ffffff'],
+      1500, 425, c3,
+      'Kenji', 'Tokyo', ['#ffffff', '#bc002d', '#ffffff'],
       '#f7d794', '#192a56', '#f43f5e',
-      '"Nice to meet you!"', localT * 2.4 + 3.0
+      '"Hi from Tokyo!"', localT * 2.4 + 3.0
     );
 
     // Top Scene Badge
     ctx.save();
     ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-    roundRect(ctx, 70, 52, 370, 50, 25);
+    roundRect(ctx, 70, 52, 410, 50, 25);
     ctx.fill();
     ctx.fillStyle = '#06d6a0';
     ctx.font = '800 19px Montserrat, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('🌍  GLOBAL FRIENDSHIP & TRAVEL', 96, 84);
+    ctx.fillText('🌍  FRIENDSHIP & WORLD TRAVEL', 96, 84);
     ctx.restore();
   }
 
   // ==========================================
-  // SCENE 3: FUTURE, TECH, SCIENCE & CAREERS (0:30 - 0:45)
+  // SCENE 3: TECH, SCIENCE, GAMES, MOVIES & STUDY (00:28 – 00:43)
   // ==========================================
   function renderScene3(localT) {
     const bg = ctx.createLinearGradient(0, 0, W, H);
@@ -921,20 +1114,20 @@
     ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 2;
-    roundRect(ctx, W / 2 - 240, 52, 480, 48, 24);
+    roundRect(ctx, W / 2 - 260, 52, 520, 48, 24);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#38bdf8';
     ctx.font = '800 19px Montserrat, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('🚀  LANGUAGE OF THE FUTURE', W / 2, 83);
+    ctx.fillText('🚀  TECH, SCIENCE, MEDIA & FUTURE', W / 2, 83);
     ctx.restore();
 
-    // 4 Well-Spaced Bento Cards (properly centered with clean margins)
+    // 4 Well-Spaced Bento Cards
     const cards = [
       {
-        x: 315, y: 430, delay: 0.2, accent: '#38bdf8',
-        title: 'TECHNOLOGY', sub: 'AI, Coding & Innovation',
+        x: 315, y: 420, delay: 0.2, accent: '#38bdf8',
+        title: 'TECH & CODING', sub: 'Modern Software & AI',
         drawIcon: (t) => {
           ctx.fillStyle = '#1e293b';
           roundRect(ctx, -70, -50, 140, 88, 12);
@@ -952,8 +1145,8 @@
         }
       },
       {
-        x: 745, y: 430, delay: 0.6, accent: '#06d6a0',
-        title: 'SCIENCE', sub: 'Global Research & Discovery',
+        x: 745, y: 420, delay: 0.6, accent: '#06d6a0',
+        title: 'SCIENCE', sub: 'Global Discovery & Research',
         drawIcon: (t) => {
           ctx.strokeStyle = '#06d6a0';
           ctx.lineWidth = 4;
@@ -972,8 +1165,8 @@
         }
       },
       {
-        x: 1175, y: 430, delay: 1.0, accent: '#f43f5e',
-        title: 'MOVIES & GAMES', sub: 'Original Culture & Media',
+        x: 1175, y: 420, delay: 1.0, accent: '#f43f5e',
+        title: 'GAMES & MOVIES', sub: 'Original Audio & Global Play',
         drawIcon: (t) => {
           ctx.fillStyle = '#f43f5e';
           roundRect(ctx, -68, -46, 136, 92, 18);
@@ -992,7 +1185,7 @@
         }
       },
       {
-        x: 1605, y: 430, delay: 1.4, accent: '#ffd166',
+        x: 1605, y: 420, delay: 1.4, accent: '#ffd166',
         title: 'UNIVERSITIES', sub: 'Top Degrees & Dream Careers',
         drawIcon: (t) => {
           const hover = Math.sin(t * 3) * 4;
@@ -1026,49 +1219,48 @@
     ];
 
     cards.forEach((c, idx) => {
-      const s = easeOutBack(clamp((localT - c.delay) / 0.9, 0, 1));
+      const s = easeOutBack(clamp((localT - c.delay) / 0.85, 0, 1));
       const floatY = Math.sin(localT * 2.2 + idx * 1.3) * 7;
 
       ctx.save();
       ctx.translate(c.x, c.y + floatY);
       ctx.scale(s, s);
 
-      // Card Body (360x440 -> leaves clean space top & bottom)
       ctx.fillStyle = 'rgba(20, 30, 58, 0.94)';
       ctx.strokeStyle = c.accent;
       ctx.lineWidth = 3;
-      roundRect(ctx, -180, -220, 360, 440, 28);
+      roundRect(ctx, -180, -210, 360, 420, 28);
       ctx.fill();
       ctx.stroke();
 
       // Top Accent Glow Strip
       ctx.fillStyle = c.accent;
-      roundRect(ctx, -56, -220, 112, 8, 4);
+      roundRect(ctx, -56, -210, 112, 8, 4);
       ctx.fill();
 
       // Icon Zone
       ctx.save();
-      ctx.translate(0, -60);
+      ctx.translate(0, -55);
       c.drawIcon(localT);
       ctx.restore();
 
       // Title & Subtitle
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 28px Montserrat, sans-serif';
+      ctx.font = '900 27px Montserrat, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(c.title, 0, 78);
+      ctx.fillText(c.title, 0, 74);
 
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '600 19px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(c.sub, 0, 118);
+      ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(c.sub, 0, 112);
 
       // Progress Level Bar at Bottom of Card
       ctx.fillStyle = 'rgba(255,255,255,0.1)';
-      roundRect(ctx, -115, 160, 230, 10, 5);
+      roundRect(ctx, -115, 152, 230, 10, 5);
       ctx.fill();
-      const fillW = 230 * smoothstep(c.delay + 0.5, c.delay + 3.5, localT);
+      const fillW = 230 * smoothstep(c.delay + 0.4, c.delay + 3.2, localT);
       ctx.fillStyle = c.accent;
-      roundRect(ctx, -115, 160, fillW, 10, 5);
+      roundRect(ctx, -115, 152, fillW, 10, 5);
       ctx.fill();
 
       ctx.restore();
@@ -1076,7 +1268,7 @@
   }
 
   // ==========================================
-  // SCENE 4: FINALE & MOTTO (0:45 - 1:00)
+  // SCENE 4: FINALE & MOTTO (00:43 – 00:59.5)
   // ==========================================
   function renderScene4(localT) {
     const bg = ctx.createRadialGradient(W / 2, H / 2 - 60, 80, W / 2, H / 2, 1150);
@@ -1090,7 +1282,7 @@
 
     // Rotating Sunburst Rays Behind Emblem
     ctx.save();
-    ctx.translate(W / 2, 245);
+    ctx.translate(W / 2, 235);
     ctx.rotate(localT * 0.12);
     for (let i = 0; i < 12; i++) {
       ctx.rotate((Math.PI * 2) / 12);
@@ -1108,76 +1300,58 @@
     ctx.restore();
 
     // Central Golden EN Key Emblem
-    const emblemScale = easeOutBack(clamp(localT / 1.1, 0, 1));
-    drawGoldenKey(W / 2, 205 + Math.sin(localT * 2.5) * 6, emblemScale * 0.92, 0, 0.75);
+    const emblemScale = easeOutBack(clamp(localT / 1.0, 0, 1));
+    drawGoldenKey(W / 2, 195 + Math.sin(localT * 2.5) * 6, emblemScale * 0.92, 0, 0.78);
 
     // Team Logo Title
-    const titleAlpha = smoothstep(0.4, 1.3, localT);
+    const titleAlpha = smoothstep(0.3, 1.2, localT);
     ctx.save();
     ctx.globalAlpha = titleAlpha;
     ctx.fillStyle = '#ffd166';
     ctx.font = '900 70px Montserrat, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('THE KEYHOLDERS', W / 2, 375);
+    ctx.fillText('THE KEYHOLDERS', W / 2, 365);
     ctx.restore();
 
-    // Bold Motto Card (positioned cleanly above subtitles)
-    const mottoScale = easeOutBack(clamp((localT - 1.2) / 1.1, 0, 1));
+    // Bold Motto Card (holds smoothly through 00:58 – 00:59.5)
+    const mottoScale = easeOutBack(clamp((localT - 1.0) / 1.0, 0, 1));
     ctx.save();
-    ctx.translate(W / 2, 570);
+    ctx.translate(W / 2, 555);
     ctx.scale(mottoScale, mottoScale);
 
     ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
     ctx.strokeStyle = 'rgba(255, 209, 102, 0.65)';
     ctx.lineWidth = 4;
-    roundRect(ctx, -660, -110, 1320, 220, 30);
+    roundRect(ctx, -680, -108, 1360, 216, 30);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 42px Montserrat, sans-serif';
+    ctx.font = '800 40px Montserrat, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('“ONE LANGUAGE OPENS', 0, -24);
+    ctx.fillText('“ONE LANGUAGE TRULY OPENS', 0, -24);
 
     ctx.fillStyle = '#06d6a0';
-    ctx.font = '900 52px Montserrat, sans-serif';
-    ctx.fillText('A THOUSAND DOORS!”', 0, 50);
+    ctx.font = '900 50px Montserrat, sans-serif';
+    ctx.fillText('A THOUSAND DOORS!”', 0, 48);
     ctx.restore();
   }
 
-  // Smooth Cross-Scene Transition Fade
+  // Smooth Cross-Scene Transition Fade (14s, 28s, 43s; no abrupt cut at 58-60s)
   function drawSceneTransition(t) {
-    const boundaries = [15, 30, 45];
+    const boundaries = [14, 28, 43];
     boundaries.forEach((b) => {
       const dist = Math.abs(t - b);
-      if (dist < 0.45) {
-        const alpha = 1 - dist / 0.45;
+      if (dist < 0.4) {
+        const alpha = 1 - dist / 0.4;
         ctx.fillStyle = `rgba(9, 13, 26, ${alpha})`;
         ctx.fillRect(0, 0, W, H);
       }
     });
 
-    if (t < 0.6) {
-      ctx.fillStyle = `rgba(9, 13, 26, ${1 - t / 0.6})`;
+    if (t < 0.5) {
+      ctx.fillStyle = `rgba(9, 13, 26, ${1 - t / 0.5})`;
       ctx.fillRect(0, 0, W, H);
-    }
-    if (t > 59.0) {
-      ctx.fillStyle = `rgba(9, 13, 26, ${(t - 59.0) / 1.0})`;
-      ctx.fillRect(0, 0, W, H);
-    }
-  }
-
-  function updateSubtitles(t) {
-    const active = subtitles.find((s) => t >= s.start && t <= s.end);
-    if (active) {
-      if (subtitleText.innerHTML !== active.html) {
-        subtitleText.innerHTML = active.html;
-      }
-      subtitleBox.style.opacity = '1';
-      subtitleBox.style.transform = 'translateX(-50%) translateY(0px)';
-    } else {
-      subtitleBox.style.opacity = '0';
-      subtitleBox.style.transform = 'translateX(-50%) translateY(8px)';
     }
   }
 
@@ -1191,21 +1365,38 @@
   function drawCurrentFrame() {
     ctx.clearRect(0, 0, W, H);
 
-    if (elapsed < 15) {
+    if (elapsed < 14) {
       renderScene1(elapsed);
-    } else if (elapsed < 30) {
-      renderScene2(elapsed - 15);
-    } else if (elapsed < 45) {
-      renderScene3(elapsed - 30);
+    } else if (elapsed < 28) {
+      renderScene2(elapsed - 14);
+    } else if (elapsed < 43) {
+      renderScene3(elapsed - 28);
     } else {
-      renderScene4(elapsed - 45);
+      renderScene4(elapsed - 43);
     }
 
     drawSceneTransition(elapsed);
-    updateSubtitles(elapsed);
+    drawCanvasSubtitles(elapsed);
 
     progressFill.style.width = `${(elapsed / TOTAL_DURATION) * 100}%`;
-    timerDisplay.textContent = `${formatTime(elapsed)} / 01:00`;
+    timerDisplay.textContent = `${formatTime(elapsed)} / 00:59`;
+
+    if (isRecording) {
+      btnDownload.textContent = `⏺ Recording... ${formatTime(elapsed)} / 00:59`;
+    }
+  }
+
+  function finishPlaybackOrRecording() {
+    elapsed = TOTAL_DURATION;
+    isPlaying = false;
+    mediaEl.pause();
+    btnPlay.textContent = 'Play';
+    controls.classList.add('paused-show');
+    timelineContainer.classList.add('active-show');
+
+    if (isRecording && mediaRecorder && mediaRecorder.state === 'recording') {
+      mediaRecorder.stop();
+    }
   }
 
   function renderLoop(timestamp) {
@@ -1214,13 +1405,15 @@
     lastTimestamp = timestamp;
 
     if (isPlaying && !isScrubbing) {
-      elapsed += dt;
+      // Master clock synced to aud.mp4 while audio is playing, then smooth hold until 59.5s
+      if (!mediaEl.paused && !mediaEl.ended && mediaEl.readyState >= 2) {
+        elapsed = mediaEl.currentTime;
+      } else {
+        elapsed += dt;
+      }
+
       if (elapsed >= TOTAL_DURATION) {
-        elapsed = TOTAL_DURATION;
-        isPlaying = false;
-        btnPlay.textContent = 'Play';
-        controls.classList.add('paused-show');
-        timelineContainer.classList.add('active-show');
+        finishPlaybackOrRecording();
       }
     }
 
@@ -1229,14 +1422,20 @@
   }
 
   // Interactive Timeline Seeking Logic
-  function seekFromEvent(e) {
-    const rect = scrubberTrack.getBoundingClientRect();
-    const ratio = clamp((e.clientX - rect.left) / rect.width, 0, 1);
-    elapsed = ratio * TOTAL_DURATION;
+  function seekTo(newTime) {
+    elapsed = clamp(newTime, 0, TOTAL_DURATION);
+    syncMediaTime(elapsed);
     drawCurrentFrame();
   }
 
+  function seekFromEvent(e) {
+    const rect = scrubberTrack.getBoundingClientRect();
+    const ratio = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+    seekTo(ratio * TOTAL_DURATION);
+  }
+
   scrubberTrack.addEventListener('mousedown', (e) => {
+    if (isRecording) return;
     isScrubbing = true;
     seekFromEvent(e);
   });
@@ -1267,23 +1466,50 @@
     }
   });
 
-  // Controls Logic
-  function togglePlay() {
+  // Playback Controls
+  async function startPlayback() {
+    ensureAudioGraph();
     if (elapsed >= TOTAL_DURATION) {
       elapsed = 0;
     }
-    isPlaying = !isPlaying;
-    btnPlay.textContent = isPlaying ? 'Pause' : 'Play';
-    controls.classList.toggle('paused-show', !isPlaying);
-    timelineContainer.classList.toggle('active-show', !isPlaying);
-  }
-
-  function restartVideo() {
-    elapsed = 0;
+    syncMediaTime(elapsed);
     isPlaying = true;
+    lastTimestamp = performance.now();
     btnPlay.textContent = 'Pause';
     controls.classList.remove('paused-show');
     timelineContainer.classList.remove('active-show');
+
+    const maxMedia = Number.isFinite(mediaEl.duration) ? mediaEl.duration : TOTAL_DURATION;
+    if (elapsed < maxMedia) {
+      try {
+        await mediaEl.play();
+      } catch (err) {
+        console.warn('Audio play interrupted:', err);
+      }
+    }
+  }
+
+  function pausePlayback() {
+    isPlaying = false;
+    mediaEl.pause();
+    btnPlay.textContent = 'Play';
+    controls.classList.add('paused-show');
+    timelineContainer.classList.add('active-show');
+  }
+
+  function togglePlay() {
+    if (isRecording) return;
+    if (isPlaying) {
+      pausePlayback();
+    } else {
+      startPlayback();
+    }
+  }
+
+  function restartVideo() {
+    if (isRecording) return;
+    seekTo(0);
+    startPlayback();
   }
 
   function toggleUI() {
@@ -1292,22 +1518,108 @@
     timelineContainer.classList.toggle('force-hide', uiHidden);
   }
 
+  // One-Click Video + Audio Export (1920x1080 @ 60FPS)
+  async function startVideoExport() {
+    if (isRecording) return;
+
+    ensureAudioGraph();
+    isRecording = true;
+    recordedChunks = [];
+
+    // Lock UI controls during recording
+    btnPlay.disabled = true;
+    btnRestart.disabled = true;
+    btnHide.disabled = true;
+    btnDownload.disabled = true;
+    btnDownload.classList.add('recording');
+    controls.classList.add('recording-show');
+    timelineContainer.classList.remove('active-show');
+
+    // Reset to 00:00
+    elapsed = 0;
+    mediaEl.pause();
+    mediaEl.currentTime = 0;
+    drawCurrentFrame();
+
+    // Capture 60 FPS Canvas stream + Audio stream
+    const canvasStream = canvas.captureStream(60);
+    const combinedTracks = [
+      ...canvasStream.getVideoTracks(),
+      ...streamDestNode.stream.getAudioTracks()
+    ];
+    const combinedStream = new MediaStream(combinedTracks);
+
+    // Choose best supported format (MP4 preferred, fallback to high-bitrate WebM)
+    const mimeCandidates = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm'
+    ];
+    const selectedMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+    const isMp4 = selectedMime.includes('mp4');
+
+    const recorderOptions = selectedMime
+      ? { mimeType: selectedMime, videoBitsPerSecond: 12_000_000, audioBitsPerSecond: 192_000 }
+      : { videoBitsPerSecond: 12_000_000, audioBitsPerSecond: 192_000 };
+
+    mediaRecorder = new MediaRecorder(combinedStream, recorderOptions);
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) {
+        recordedChunks.push(e.data);
+      }
+    };
+
+    mediaRecorder.onstop = () => {
+      const blobType = selectedMime || (isMp4 ? 'video/mp4' : 'video/webm');
+      const blob = new Blob(recordedChunks, { type: blobType });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = isMp4 ? 'The_Keyholders_English_Quest.mp4' : 'The_Keyholders_English_Quest.webm';
+      document.body.appendChild(a);
+      a.click();
+
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+
+      // Restore UI
+      isRecording = false;
+      btnPlay.disabled = false;
+      btnRestart.disabled = false;
+      btnHide.disabled = false;
+      btnDownload.disabled = false;
+      btnDownload.classList.remove('recording');
+      btnDownload.textContent = '⬇ Скачать видео';
+      controls.classList.remove('recording-show');
+    };
+
+    mediaRecorder.start(250);
+    await startPlayback();
+  }
+
   btnPlay.addEventListener('click', togglePlay);
   btnRestart.addEventListener('click', restartVideo);
   btnHide.addEventListener('click', toggleUI);
+  btnDownload.addEventListener('click', startVideoExport);
 
   window.addEventListener('keydown', (e) => {
+    if (isRecording) return;
     if (e.code === 'Space') {
       e.preventDefault();
       togglePlay();
     } else if (e.code === 'ArrowLeft') {
       e.preventDefault();
-      elapsed = clamp(elapsed - 5, 0, TOTAL_DURATION);
-      drawCurrentFrame();
+      seekTo(elapsed - 5);
     } else if (e.code === 'ArrowRight') {
       e.preventDefault();
-      elapsed = clamp(elapsed + 5, 0, TOTAL_DURATION);
-      drawCurrentFrame();
+      seekTo(elapsed + 5);
     } else if (e.key.toLowerCase() === 'h') {
       toggleUI();
     } else if (e.key.toLowerCase() === 'r') {
@@ -1315,9 +1627,8 @@
     }
   });
 
-  // Start immediately
-  controls.classList.remove('paused-show');
-  timelineContainer.classList.remove('active-show');
+  // Initial render at 00:00 (ready for user click so browser unlocks audio cleanly)
+  drawCurrentFrame();
   requestAnimationFrame(renderLoop);
 })();
 </script>
