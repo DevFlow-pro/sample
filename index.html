@@ -1,360 +1,1221 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Сайт Шаблон — Главная</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .honey-grid {
-            align-items: start;
-        }
-        .honey-grid .info-card {
-            height: auto;
-        }
-        .honey-grid .info-card .meta {
-            margin-top: 0;
-        }
-        .info-card img { width: 100%; aspect-ratio: 600 / 650; object-fit: cover; }
-        .weight-option .desc-hint { font-size: 11px; color: #9ca3af; font-weight: 400; margin-left: 8px; }
-        .preorder-info-block { font-size: 14.5px; color: #1e3a8a; background: #eff6ff; padding: 14px 18px; border-radius: 12px; margin-bottom: 22px; border-left: 4px solid #2563eb; line-height: 1.55; }
-        .preorder-info-block .preorder-title { display: block; font-weight: 800; margin-bottom: 4px; }
-        .preorder-info-block .preorder-sub { display: block; font-size: 12.5px; color: #475569; font-weight: 600; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Keyholders — English Quest Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
 
-        /* Компактная плашка описания с треугольником */
-        .description-box {
-            margin-top: 10px;
-            background: var(--bg-hover);
-            border: 1px solid var(--border-light);
-            border-radius: 10px;
-            overflow: hidden;
-            transition: var(--transition);
-        }
-        .description-box:hover {
-            background: #e5e7eb;
-            border-color: #9ca3af;
-        }
-        .description-box.open {
-            background: #ffffff;
-            border-color: #9ca3af;
-        }
-        .description-toggle-header {
-            width: 100%;
-            background: none;
-            border: none;
-            padding: 12px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            cursor: pointer;
-            text-align: left;
-            font-family: inherit;
-            color: var(--text-dark);
-        }
-        .description-toggle-title {
-            font-size: 14.5px;
-            font-weight: 700;
-            color: #111827;
-            line-height: 1.3;
-        }
-        .description-toggle-arrow {
-            font-size: 20px;
-            line-height: 1;
-            color: #111827;
-            flex-shrink: 0;
-            display: inline-block;
-            transform: scaleX(1.32);
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s ease;
-        }
-        .description-toggle-header:hover .description-toggle-arrow {
-            color: #000000;
-        }
-        .description-box.open .description-toggle-arrow {
-            transform: scaleX(1.32) rotate(180deg);
-            color: #111827;
-        }
-        .description-collapse {
-            max-height: 0;
-            overflow: hidden;
-            opacity: 0;
-            transition: max-height 0.38s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.28s ease;
-        }
-        .description-box.open .description-collapse {
-            max-height: 900px;
-            opacity: 1;
-        }
-        .description-inner {
-            padding: 11px 14px 13px 14px;
-            border-top: 1px solid var(--border-light);
-            font-size: 14px;
-            font-weight: 500;
-            line-height: 1.55;
-            color: #111827;
-        }
-        @media (max-width: 768px) {
-            .description-toggle-header {
-                padding: 11px 12px;
-            }
-            .description-toggle-title {
-                font-size: 14px;
-            }
-            .description-toggle-arrow {
-                font-size: 19px;
-                transform: scaleX(1.35);
-            }
-            .description-box.open .description-toggle-arrow {
-                transform: scaleX(1.35) rotate(180deg);
-            }
-            .description-inner {
-                padding: 10px 12px 12px 12px;
-                font-size: 13.5px;
-            }
-        }
-    </style>
+    body {
+      background-color: #07090f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    #stage-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 56.25vw; /* 16:9 */
+      max-height: 100vh;
+      max-width: 177.78vh; /* 16:9 */
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.85);
+      background: #0d1324;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Subtitles Overlay */
+    #subtitle-box {
+      position: absolute;
+      bottom: 4.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 78%;
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    #subtitle-text {
+      display: inline-block;
+      background: rgba(11, 16, 30, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: clamp(14px, 1.75vw, 32px);
+      font-weight: 600;
+      line-height: 1.4;
+      padding: 0.55em 1.2em;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.01em;
+    }
+
+    #subtitle-text .hl {
+      color: #ffd166;
+      font-weight: 700;
+    }
+
+    /* Top Subtle Progress Bar */
+    #progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 20;
+      transition: opacity 0.3s ease;
+    }
+
+    #progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffd166, #06d6a0);
+    }
+
+    /* Hover Controls for Screen Recording */
+    #controls {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      z-index: 30;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #stage-wrapper:hover #controls,
+    #controls.paused-show {
+      opacity: 1;
+    }
+
+    #controls.force-hide {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    #progress-track.force-hide {
+      opacity: 0 !important;
+    }
+
+    button {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: rgba(255, 209, 102, 0.3);
+      color: #ffd166;
+    }
+
+    #timer-display {
+      color: #94a3b8;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      margin-left: 4px;
+    }
+  </style>
 </head>
 <body>
-    <div class="main-wrapper">
-        <header>
-            <div class="header-top">
-                <div class="header-center-brand">
-                    <a href="index.html" class="site-title">Сайт Шаблон</a>
-                </div>
-                <div class="header-right-action">
-                    <div class="fav-btn-wrapper">
-                        <button id="favorites-toggle-btn" class="fav-icon-btn" title="Избранные заказы">
-                            ⭐ <span id="fav-badge" class="fav-badge hidden">0</span>
-                        </button>
-                        <span class="fav-label-sub">избранное</span>
-                    </div>
-                </div>
-            </div>
-            <nav>
-                <ul>
-                    <li><a href="index.html" class="active">Ваши товары</a></li>
-                    <li><a href="about.html">Ваша точка</a></li>
-                    <li><a href="contact.html">Контакты и отзывы</a></li>
-                </ul>
-            </nav>
-        </header>
-        <main>
-            <h1 class="page-heading">Каталог товаров</h1>
-            <div class="preorder-info-block">
-                <span class="preorder-title">Заказывайте заранее — приезжайте к готовому.</span>
-                Оформите заказ из дома, выберите удобный стол или заберите на вынос.
-                <span class="preorder-sub">Функция для владельцев ресторанов и кафе.</span>
-            </div>
-            <div class="anchor-nav-wrapper">
-                <div class="anchor-title">⬇️ Быстрый переход по каталогу</div>
-                <div class="anchor-desc">Нажмите, чтобы быстро найти то, что вам нужно:</div>
-                <div class="anchor-nav">
-                    <a href="#product1">Товар 1</a>
-                    <a href="#product2">Товар 2</a>
-                    <a href="#product3">Товар 3</a>
-                </div>
-            </div>
-            <div class="honey-grid">
-                <article class="info-card section-anchor" id="product1" data-id="1" data-name="Ваш товар #1">
-                    <h3>Ваш товар #1</h3>
-                    <img src="tovar.jpeg" alt="Товар">
-                    <div class="cluster-plate">Фото вашего товара</div>
-                    <div class="meta weight-meta">
-                        <div class="weight-options">
-                            <div class="weight-option" data-weight="1" data-price="0">
-                                <span class="weight-label">Опция 1 — 0 ₸</span>
-                                <div class="counter-box">
-                                    <button class="cnt-btn minus" type="button">-</button>
-                                    <span class="cnt-value">0</span>
-                                    <button class="cnt-btn plus" type="button">+</button>
-                                </div>
-                            </div>
-                            <div class="weight-option" data-weight="1.5" data-price="0">
-                                <span class="weight-label">Опция 2 — 0 ₸</span>
-                                <div class="counter-box">
-                                    <button class="cnt-btn minus" type="button">-</button>
-                                    <span class="cnt-value">0</span>
-                                    <button class="cnt-btn plus" type="button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="cluster-plate">«+» / «−» — добавьте товар в корзину</div>
-                    <div class="description-box">
-                        <button class="description-toggle-header" type="button" aria-expanded="false" aria-label="Развернуть описание товара">
-                            <span class="description-toggle-title">Описание товара</span>
-                            <span class="description-toggle-arrow">▾</span>
-                        </button>
-                        <div class="description-collapse">
-                            <div class="description-inner">
-                                Здесь вы можете разместить полноценное описание вашего товара, услуги или категории.
-                                Например, если вы продаёте цветы — расскажите о сортах, свежести, составе букета и сроках доставки.
-                                Если это меню ресторана — опишите блюдо, его состав, порцию, калорийность и особенности подачи.
-                                Если это услуги — укажите, что входит в работу, сколько времени она занимает и какие гарантии вы даёте.
-                                Чем подробнее и понятнее описание, тем проще клиенту принять решение о заказе.
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <article class="info-card section-anchor" id="product2" data-id="2" data-name="Ваш товар #2">
-                    <h3>Ваш товар #2</h3>
-                    <img src="tovar.jpeg" alt="Товар">
-                    <div class="cluster-plate">Фото вашего товара</div>
-                    <div class="meta weight-meta">
-                        <div class="weight-options">
-                            <div class="weight-option" data-weight="1" data-price="0">
-                                <span class="weight-label">Опция 1 — 0 ₸</span>
-                                <div class="counter-box">
-                                    <button class="cnt-btn minus" type="button">-</button>
-                                    <span class="cnt-value">0</span>
-                                    <button class="cnt-btn plus" type="button">+</button>
-                                </div>
-                            </div>
-                            <div class="weight-option" data-weight="1.5" data-price="0">
-                                <span class="weight-label">Опция 2 — 0 ₸</span>
-                                <div class="counter-box">
-                                    <button class="cnt-btn minus" type="button">-</button>
-                                    <span class="cnt-value">0</span>
-                                    <button class="cnt-btn plus" type="button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="cluster-plate">«+» / «−» — добавьте товар в корзину</div>
-                    <div class="description-box">
-                        <button class="description-toggle-header" type="button" aria-expanded="false" aria-label="Развернуть описание товара">
-                            <span class="description-toggle-title">Описание товара</span>
-                            <span class="description-toggle-arrow">▾</span>
-                        </button>
-                        <div class="description-collapse">
-                            <div class="description-inner">
-                                Адаптируйте эту карточку под свой бизнес: букеты, блюда из меню, услуги мастерской или авторские наборы.
-                                Опишите, чем ваш товар отличается от других — качеством, свежестью, составом или особенным подходом.
-                                Можно указать размеры, вес, сроки изготовления и рекомендации по использованию.
-                                Чем больше деталей, тем больше доверия у клиента и тем выше вероятность заказа.
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <article class="info-card section-anchor" id="product3" data-id="3" data-name="Ваш товар #3">
-                    <h3>Ваш товар #3</h3>
-                    <img src="tovar.jpeg" alt="Товар">
-                    <div class="cluster-plate">Фото вашего товара</div>
-                    <div class="meta weight-meta">
-                        <div class="weight-options">
-                            <div class="weight-option" data-weight="1" data-price="0">
-                                <span class="weight-label">Опция 1 — 0 ₸</span>
-                                <div class="counter-box">
-                                    <button class="cnt-btn minus" type="button">-</button>
-                                    <span class="cnt-value">0</span>
-                                    <button class="cnt-btn plus" type="button">+</button>
-                                </div>
-                            </div>
-                            <div class="weight-option" data-weight="1.5" data-price="0">
-                                <span class="weight-label">Опция 2 — 0 ₸</span>
-                                <div class="counter-box">
-                                    <button class="cnt-btn minus" type="button">-</button>
-                                    <span class="cnt-value">0</span>
-                                    <button class="cnt-btn plus" type="button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="cluster-plate">«+» / «−» — добавьте товар в корзину</div>
-                    <div class="description-box">
-                        <button class="description-toggle-header" type="button" aria-expanded="false" aria-label="Развернуть описание товара">
-                            <span class="description-toggle-title">Описание товара</span>
-                            <span class="description-toggle-arrow">▾</span>
-                        </button>
-                        <div class="description-collapse">
-                            <div class="description-inner">
-                                Универсальный шаблон под любой тип товаров или услуг — от еды и напитков до одежды и техники.
-                                Расскажите клиенту главное: что это, для кого, почему стоит выбрать именно вас и что входит в стоимость.
-                                Здесь же можно указать акции, скидки, условия доставки или самовывоза.
-                                Хорошее описание экономит время и клиенту, и вам — меньше вопросов, больше заказов.
-                            </div>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </main>
-        <button id="toTopBtn" class="to-top-btn">↑</button>
-        <footer>
-            <p>© 2026 Шаблон сайта «Промёд». Все права защищены.</p>
-        </footer>
-    </div>
-    <div id="favorites-popup" class="cart-popup hidden">
-        <div class="cart-popup-header">
-            <h3>⭐ Ваши сохраненные заказы</h3>
-            <button id="close-favorites-popup" class="close-popup-btn">×</button>
-        </div>
-        <div style="margin-bottom: 12px; display: flex; gap: 8px;">
-            <input type="text" id="fav-name-input" placeholder="Название набора" class="fav-input">
-            <button id="save-current-fav-btn" class="fav-save-btn">Сохранить текущий</button>
-        </div>
-        <div id="favorites-popup-items" class="cart-popup-items"></div>
-    </div>
-    <div id="cart-popup" class="cart-popup hidden">
-        <div class="cart-popup-header">
-            <h3>Состав вашего заказа</h3>
-            <div class="cart-header-actions">
-                <button id="open-save-fav-panel-btn" class="save-to-fav-btn" title="Сохранить в избранное">
-                    ⭐ Сохранить в избранное
-                </button>
-                <button id="close-cart-popup" class="close-popup-btn">×</button>
-            </div>
-        </div>
-        <div id="save-fav-input-panel" class="save-fav-input-panel hidden">
-            <input type="text" id="save-fav-name-input" class="fav-input" placeholder="Введите название набора">
-            <button id="confirm-save-fav-btn" class="fav-save-btn">Сохранить</button>
-        </div>
-        <div id="cart-popup-items" class="cart-popup-items"></div>
-    </div>
-    <div id="order-bar" class="order-bar hidden">
-        <div class="order-bar-content">
-            <div id="order-bar-toggle" class="order-info">
-                <div class="order-title-row">
-                    <span class="order-heading">
-                        ЗАКАЗ <span class="order-edit-hint">(изменить)</span>
-                    </span>
-                    <span class="order-total">Итого: <strong id="bar-total-price">0 ₸</strong></span>
-                </div>
-                <div id="bar-items-text" class="order-items-preview">пусто</div>
-            </div>
-            <button id="whatsapp-send-btn" class="whatsapp-btn" title="Отправить в Ватсап">
-                <span class="wa-text">в Ватсап</span>
-                <span class="wa-icon">➔</span>
-            </button>
-        </div>
-    </div>
-    <div id="lightbox" class="lightbox-modal">
-        <span class="lightbox-close">×</span>
-        <img class="lightbox-content" id="lightbox-img" alt="Увеличенное фото">
-    </div>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const toTopBtn = document.getElementById("toTopBtn");
-            window.addEventListener('scroll', () => {
-                if (window.scrollY > 200) {
-                    toTopBtn.classList.add("visible");
-                } else {
-                    toTopBtn.classList.remove("visible");
-                }
-            });
-            toTopBtn.onclick = () => window.scrollTo({top: 0, behavior: 'smooth'});
 
-            const toggleButtons = document.querySelectorAll('.description-toggle-header');
-            toggleButtons.forEach(button => {
-                button.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    const box = this.closest('.description-box');
-                    const isOpen = box.classList.toggle('open');
-                    this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-                    this.setAttribute('aria-label', isOpen ? 'Свернуть описание товара' : 'Развернуть описание товара');
-                });
-            });
-        });
-    </script>
-    <script src="cart.js"></script>
+<div id="stage-wrapper">
+  <div id="progress-track"><div id="progress-fill"></div></div>
+
+  <div id="controls" class="paused-show">
+    <button id="btn-play">Pause</button>
+    <button id="btn-restart">Restart</button>
+    <button id="btn-hide" title="Press H to toggle UI">Hide UI (H)</button>
+    <span id="timer-display">00:00 / 01:00</span>
+  </div>
+
+  <canvas id="videoCanvas" width="1920" height="1080"></canvas>
+
+  <div id="subtitle-box">
+    <div id="subtitle-text"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('videoCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 1920;
+  const H = 1080;
+  const TOTAL_DURATION = 60.0; // 60 seconds
+
+  const subtitleBox = document.getElementById('subtitle-box');
+  const subtitleText = document.getElementById('subtitle-text');
+  const progressFill = document.getElementById('progress-fill');
+  const progressTrack = document.getElementById('progress-track');
+  const timerDisplay = document.getElementById('timer-display');
+  const controls = document.getElementById('controls');
+  const btnPlay = document.getElementById('btn-play');
+  const btnRestart = document.getElementById('btn-restart');
+  const btnHide = document.getElementById('btn-hide');
+
+  let elapsed = 0;
+  let isPlaying = true;
+  let lastTimestamp = null;
+  let uiHidden = false;
+
+  // Subtitles timeline synced to exact narration segments
+  const subtitles = [
+    {
+      start: 0.4,
+      end: 7.4,
+      html: 'Welcome! We are <span class="hl">The Keyholders</span>.'
+    },
+    {
+      start: 7.5,
+      end: 14.8,
+      html: 'For us, English is not just a school subject — it is the <span class="hl">key to the entire world</span>.'
+    },
+    {
+      start: 15.3,
+      end: 22.3,
+      html: 'English opens the world of <span class="hl">friendship and travel</span>.'
+    },
+    {
+      start: 22.4,
+      end: 29.8,
+      html: 'It connects people from different countries and <span class="hl">breaks all borders</span>.'
+    },
+    {
+      start: 30.3,
+      end: 37.8,
+      html: 'It is the language of <span class="hl">modern technology, science, movies,</span> and future careers.'
+    },
+    {
+      start: 37.9,
+      end: 44.8,
+      html: 'It helps us <span class="hl">learn and grow</span> every day.'
+    },
+    {
+      start: 45.3,
+      end: 51.8,
+      html: 'We are ready to <span class="hl">unlock new opportunities</span>,'
+    },
+    {
+      start: 51.9,
+      end: 59.5,
+      html: 'because <span class="hl">one language opens a thousand doors!</span>'
+    }
+  ];
+
+  // Math & Easing Helpers
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (edge0, edge1, x) => {
+    const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const easeOutBack = (t) => {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // Ambient floating particles
+  const particles = Array.from({ length: 45 }, (_, i) => ({
+    x: (i * 197) % W,
+    y: (i * 313) % H,
+    r: 2 + (i % 4) * 1.4,
+    speedY: 18 + (i % 5) * 8,
+    drift: (i % 3) - 1,
+    alpha: 0.18 + (i % 5) * 0.08
+  }));
+
+  function drawParticles(t, tint = '#ffd166') {
+    ctx.save();
+    particles.forEach((p, idx) => {
+      const py = (p.y - t * p.speedY) % H;
+      const y = py < 0 ? py + H : py;
+      const x = p.x + Math.sin(t * 1.2 + idx) * 24;
+      ctx.globalAlpha = p.alpha * (0.6 + 0.4 * Math.sin(t * 2 + idx));
+      ctx.fillStyle = tint;
+      ctx.beginPath();
+      ctx.arc(x, y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  // Reusable Golden EN Key Drawing
+  function drawGoldenKey(cx, cy, scale, rotation, glowAlpha = 0.6) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rotation);
+    ctx.scale(scale, scale);
+
+    // Outer Aura
+    const gradGlow = ctx.createRadialGradient(0, 0, 10, 0, 0, 180);
+    gradGlow.addColorStop(0, `rgba(255, 209, 102, ${glowAlpha})`);
+    gradGlow.addColorStop(1, 'rgba(255, 209, 102, 0)');
+    ctx.fillStyle = gradGlow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 180, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Key Metallic Gradient
+    const goldGrad = ctx.createLinearGradient(-110, -50, 130, 50);
+    goldGrad.addColorStop(0, '#ffe699');
+    goldGrad.addColorStop(0.5, '#ffb703');
+    goldGrad.addColorStop(1, '#fb8500');
+
+    ctx.fillStyle = goldGrad;
+    ctx.strokeStyle = '#fff3b0';
+    ctx.lineWidth = 4;
+
+    // Key Bow (Ring)
+    ctx.beginPath();
+    ctx.arc(-65, 0, 52, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner dark cutout in bow
+    ctx.fillStyle = '#141d38';
+    ctx.beginPath();
+    ctx.arc(-65, 0, 32, 0, Math.PI * 2);
+    ctx.fill();
+
+    // "EN" Engraved Inside Key Ring
+    ctx.fillStyle = '#ffd166';
+    ctx.font = '900 26px Montserrat, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('EN', -65, 2);
+
+    // Key Shaft
+    ctx.fillStyle = goldGrad;
+    roundRect(ctx, -18, -11, 145, 22, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Key Teeth
+    roundRect(ctx, 72, 8, 16, 28, 4);
+    ctx.fill();
+    roundRect(ctx, 102, 8, 18, 36, 4);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // Stylized Flat World Landmark Silhouettes for Scene 2
+  function drawWorldSkyline(scrollOffset) {
+    ctx.save();
+    const baseY = 760;
+    ctx.fillStyle = '#1b294b';
+
+    // Horizon ground
+    ctx.fillRect(0, baseY, W, H - baseY);
+
+    const drawSet = (offsetX) => {
+      ctx.save();
+      ctx.translate(offsetX, 0);
+
+      // 1. London Big Ben
+      ctx.fillStyle = '#22335c';
+      ctx.fillRect(140, baseY - 260, 48, 260);
+      ctx.fillStyle = '#2b4073';
+      ctx.fillRect(134, baseY - 285, 60, 45);
+      ctx.beginPath();
+      ctx.moveTo(134, baseY - 285);
+      ctx.lineTo(164, baseY - 345);
+      ctx.lineTo(194, baseY - 285);
+      ctx.fill();
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.arc(164, baseY - 262, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. London Eye Wheel
+      ctx.strokeStyle = '#334d8a';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(310, baseY - 135, 105, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(310, baseY - 135);
+      ctx.lineTo(270, baseY);
+      ctx.moveTo(310, baseY - 135);
+      ctx.lineTo(350, baseY);
+      ctx.stroke();
+
+      // 3. Paris Eiffel Tower
+      ctx.fillStyle = '#253866';
+      ctx.beginPath();
+      ctx.moveTo(560, baseY - 340);
+      ctx.lineTo(500, baseY);
+      ctx.lineTo(530, baseY);
+      ctx.lineTo(560, baseY - 110);
+      ctx.lineTo(590, baseY);
+      ctx.lineTo(620, baseY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(528, baseY - 135, 64, 14);
+      ctx.fillRect(542, baseY - 225, 36, 12);
+
+      // 4. New York Skyscrapers & Statue Silhouette
+      ctx.fillStyle = '#1e2e54';
+      ctx.fillRect(790, baseY - 290, 65, 290);
+      ctx.fillRect(835, baseY - 330, 22, 40);
+      ctx.fillRect(844, baseY - 375, 4, 45);
+      ctx.fillRect(875, baseY - 210, 55, 210);
+      // Lit windows
+      ctx.fillStyle = '#ffd166';
+      for (let wy = baseY - 260; wy < baseY - 40; wy += 32) {
+        ctx.fillRect(805, wy, 10, 14);
+        ctx.fillRect(830, wy, 10, 14);
+      }
+
+      // 5. Tokyo Pagoda & Mount Fuji
+      ctx.fillStyle = '#273c6e';
+      ctx.beginPath();
+      ctx.moveTo(1160, baseY - 210);
+      ctx.lineTo(1010, baseY);
+      ctx.lineTo(1350, baseY);
+      ctx.lineTo(1200, baseY - 210);
+      ctx.closePath();
+      ctx.fill();
+      // Snow cap
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(1160, baseY - 210);
+      ctx.lineTo(1122, baseY - 155);
+      ctx.lineTo(1155, baseY - 168);
+      ctx.lineTo(1180, baseY - 150);
+      ctx.lineTo(1200, baseY - 165);
+      ctx.lineTo(1238, baseY - 155);
+      ctx.lineTo(1200, baseY - 210);
+      ctx.closePath();
+      ctx.fill();
+
+      // 6. Sydney Opera Shells
+      ctx.fillStyle = '#2e4680';
+      [1480, 1545, 1605].forEach((sx, i) => {
+        const h = 115 - i * 18;
+        ctx.beginPath();
+        ctx.moveTo(sx, baseY);
+        ctx.quadraticCurveTo(sx + 20, baseY - h, sx + 85, baseY - h * 0.85);
+        ctx.quadraticCurveTo(sx + 55, baseY - 20, sx + 70, baseY);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    };
+
+    const loopW = 1780;
+    const shift = -(scrollOffset % loopW);
+    drawSet(shift);
+    drawSet(shift + loopW);
+    ctx.restore();
+  }
+
+  // Flat 2D Character Avatar Card (TikTok Clean Vector Style)
+  function drawStudentCard(x, y, scale, name, country, flagColors, skinColor, hairColor, shirtColor, msg, bobPhase) {
+    ctx.save();
+    const bob = Math.sin(bobPhase) * 8;
+    ctx.translate(x, y + bob);
+    ctx.scale(scale, scale);
+
+    // Card Background
+    ctx.fillStyle = 'rgba(22, 33, 62, 0.92)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = 3;
+    roundRect(ctx, -150, -170, 300, 310, 26);
+    ctx.fill();
+    ctx.stroke();
+
+    // Top Video Call Header Bar
+    ctx.fillStyle = '#06d6a0';
+    ctx.beginPath();
+    ctx.arc(-115, -138, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${name} • ${country}`, -96, -132);
+
+    // Mini Flag Badge
+    const fw = 30, fh = 20;
+    flagColors.forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(98, -148 + i * (fh / flagColors.length), fw, fh / flagColors.length);
+    });
+
+    // Character Circular Frame
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, -25, 76, 0, Math.PI * 2);
+    ctx.clip();
+
+    ctx.fillStyle = '#2a3f75';
+    ctx.fillRect(-80, -105, 160, 160);
+
+    // Shoulders / Shirt
+    ctx.fillStyle = shirtColor;
+    ctx.beginPath();
+    ctx.arc(0, 62, 58, Math.PI, 0);
+    ctx.fill();
+
+    // Neck & Head
+    ctx.fillStyle = skinColor;
+    ctx.fillRect(-13, -4, 26, 24);
+    ctx.beginPath();
+    ctx.arc(0, -32, 34, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hair
+    ctx.fillStyle = hairColor;
+    ctx.beginPath();
+    ctx.arc(0, -38, 36, Math.PI * 0.95, Math.PI * 2.05);
+    ctx.fill();
+
+    // Friendly Eyes & Smile
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(-12, -32, 4, 0, Math.PI * 2);
+    ctx.arc(12, -32, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, -23, 11, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Speech Bubble Pill at Bottom of Card
+    ctx.fillStyle = '#ffd166';
+    roundRect(ctx, -122, 68, 244, 48, 24);
+    ctx.fill();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(msg, 0, 99);
+
+    ctx.restore();
+  }
+
+  // ==========================================
+  // SCENE 1: INTRO (0:00 - 0:15)
+  // ==========================================
+  function renderScene1(t) {
+    // Rich Deep Twilight Gradient
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0b1124');
+    bg.addColorStop(1, '#182449');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    drawParticles(t, '#ffd166');
+
+    // Top Team Tag Pill
+    const tagAlpha = smoothstep(0.3, 1.2, t);
+    ctx.save();
+    ctx.globalAlpha = tagAlpha;
+    ctx.fillStyle = 'rgba(255, 209, 102, 0.15)';
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 2;
+    roundRect(ctx, W / 2 - 210, 72, 420, 48, 24);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffd166';
+    ctx.font = '800 20px Montserrat, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ENGLISH QUEST GUIDE • TEAM', W / 2, 103);
+    ctx.restore();
+
+    // Door Opening Progress (starts opening around t = 5.5s)
+    const doorOpen = smoothstep(5.5, 10.5, t);
+    const doorW = 290;
+    const doorH = 440;
+    const doorX = W / 2 + 260;
+    const doorY = 250;
+
+    // Radiant Light Rays spilling from the doorway
+    if (doorOpen > 0.01) {
+      ctx.save();
+      const rayGrad = ctx.createRadialGradient(
+        doorX + doorW / 2, doorY + doorH / 2, 20,
+        doorX + doorW / 2, doorY + doorH / 2, 680 * doorOpen
+      );
+      rayGrad.addColorStop(0, `rgba(255, 243, 176, ${0.85 * doorOpen})`);
+      rayGrad.addColorStop(0.4, `rgba(6, 214, 160, ${0.28 * doorOpen})`);
+      rayGrad.addColorStop(1, 'rgba(6, 214, 160, 0)');
+      ctx.fillStyle = rayGrad;
+      ctx.beginPath();
+      ctx.arc(doorX + doorW / 2, doorY + doorH / 2, 680 * doorOpen, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Door Frame
+    ctx.save();
+    ctx.fillStyle = '#0f172a';
+    roundRect(ctx, doorX - 16, doorY - 16, doorW + 32, doorH + 16, 18);
+    ctx.fill();
+
+    // Glowing World Inside Doorway
+    const portalGrad = ctx.createLinearGradient(doorX, doorY, doorX, doorY + doorH);
+    portalGrad.addColorStop(0, '#38bdf8');
+    portalGrad.addColorStop(0.6, '#34d399');
+    portalGrad.addColorStop(1, '#fef08a');
+    ctx.fillStyle = portalGrad;
+    roundRect(ctx, doorX, doorY, doorW, doorH, 10);
+    ctx.fill();
+
+    // Stylized Globe Silhouette inside the open door
+    ctx.save();
+    ctx.beginPath();
+    roundRect(ctx, doorX, doorY, doorW, doorH, 10);
+    ctx.clip();
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath();
+    ctx.arc(doorX + doorW / 2, doorY + 230 + (1 - doorOpen) * 60, 105, 0, Math.PI * 2);
+    ctx.fill();
+    // Continents shapes
+    ctx.fillStyle = '#059669';
+    ctx.beginPath();
+    ctx.arc(doorX + doorW / 2 - 28, doorY + 210, 36, 0, Math.PI * 2);
+    ctx.arc(doorX + doorW / 2 + 34, doorY + 245, 42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Swinging Door Leaf (3D perspective foreshortening)
+    const leafScaleX = Math.cos(doorOpen * Math.PI * 0.44);
+    ctx.save();
+    ctx.translate(doorX, doorY);
+    ctx.scale(leafScaleX, 1);
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 4;
+    roundRect(ctx, 0, 0, doorW, doorH, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Decorative Door Panels
+    ctx.strokeStyle = 'rgba(255, 209, 102, 0.35)';
+    ctx.lineWidth = 3;
+    roundRect(ctx, 28, 32, doorW - 56, 160, 8);
+    ctx.stroke();
+    roundRect(ctx, 28, 225, doorW - 56, 175, 8);
+    ctx.stroke();
+
+    // Keyhole Lock on Door
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    ctx.arc(doorW - 44, 215, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(doorW - 49, 215);
+    ctx.lineTo(doorW - 39, 215);
+    ctx.lineTo(doorW - 36, 238);
+    ctx.lineTo(doorW - 52, 238);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    ctx.restore();
+
+    // Left Side: Team Logo & Title
+    const logoScale = easeOutBack(clamp(t / 1.4, 0, 1));
+    ctx.save();
+    ctx.translate(540, 320);
+    ctx.scale(logoScale, logoScale);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 84px Montserrat, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('THE', 0, -45);
+
+    ctx.fillStyle = '#ffd166';
+    ctx.font = '900 94px Montserrat, sans-serif';
+    ctx.fillText('KEYHOLDERS', 0, 48);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Unlocking Borders • Connecting Minds', 0, 108);
+    ctx.restore();
+
+    // Animated Golden Key Flying to Lock and Turning
+    const flyProgress = smoothstep(1.8, 5.2, t);
+    const turnProgress = smoothstep(5.0, 6.2, t);
+    const keyX = lerp(540, doorX + 185, flyProgress);
+    const keyY = lerp(580, doorY + 218, flyProgress) + Math.sin(t * 3) * (1 - flyProgress) * 12;
+    const keyRot = lerp(-0.25, 0, flyProgress) + Math.sin(turnProgress * Math.PI) * 0.45;
+    const keyScale = lerp(1.15, 0.82, flyProgress);
+
+    drawGoldenKey(keyX, keyY, keyScale, keyRot, 0.55 + doorOpen * 0.35);
+  }
+
+  // ==========================================
+  // SCENE 2: COMMUNICATION & TRAVEL (0:15 - 0:30)
+  // ==========================================
+  function renderScene2(localT) {
+    // Sky Gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#0f1c3f');
+    sky.addColorStop(0.65, '#1d356e');
+    sky.addColorStop(1, '#142247');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Soft Glowing World Grid Arcs in Background
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(W / 2, 820, 620, Math.PI, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(W / 2, 820, 460, Math.PI, 0);
+    ctx.stroke();
+    ctx.restore();
+
+    // Moving World Landmarks Skyline
+    drawWorldSkyline(localT * 95);
+
+    // Animated Paper/Vector Airplane Flying Across the Sky
+    const planeProgress = (localT / 15);
+    const planeX = lerp(-150, W + 200, planeProgress);
+    const planeY = 175 - Math.sin(planeProgress * Math.PI) * 75;
+
+    // Dashed Flight Trail
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 209, 102, 0.55)';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([14, 14]);
+    ctx.beginPath();
+    ctx.moveTo(0, 175);
+    ctx.quadraticCurveTo(W / 2, 65, planeX - 30, planeY);
+    ctx.stroke();
+    ctx.restore();
+
+    // Plane Icon
+    ctx.save();
+    ctx.translate(planeX, planeY);
+    ctx.rotate(-0.08 * Math.cos(planeProgress * Math.PI));
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(36, 0);
+    ctx.lineTo(-24, -18);
+    ctx.lineTo(-14, 0);
+    ctx.lineTo(-24, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    ctx.moveTo(4, 0);
+    ctx.lineTo(-18, -28);
+    ctx.lineTo(-8, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Glowing Connection Beams Between Students
+    const beamAlpha = smoothstep(1.2, 2.5, localT);
+    if (beamAlpha > 0) {
+      ctx.save();
+      ctx.globalAlpha = beamAlpha;
+      const gradLine = ctx.createLinearGradient(420, 450, 1500, 450);
+      gradLine.addColorStop(0, '#06d6a0');
+      gradLine.addColorStop(0.5, '#ffd166');
+      gradLine.addColorStop(1, '#38bdf8');
+      ctx.strokeStyle = gradLine;
+      ctx.lineWidth = 6;
+      ctx.setLineDash([12, 10]);
+      ctx.lineDashOffset = -localT * 45;
+      ctx.beginPath();
+      ctx.moveTo(420, 430);
+      ctx.quadraticCurveTo(W / 2, 310, 1500, 430);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Three International Students Video-Chatting
+    const c1 = easeOutBack(clamp((localT - 0.3) / 1.0, 0, 1));
+    const c2 = easeOutBack(clamp((localT - 0.8) / 1.0, 0, 1));
+    const c3 = easeOutBack(clamp((localT - 1.3) / 1.0, 0, 1));
+
+    drawStudentCard(
+      420, 465, c1,
+      'Liam', 'UK', ['#012169', '#ffffff', '#c8102e'],
+      '#f8c291', '#4a3525', '#38bdf8',
+      '"Hello from London!"', localT * 2.4
+    );
+
+    drawStudentCard(
+      960, 425, c2 * 1.06,
+      'Amina', 'KZ', ['#00afca', '#ffd166', '#00afca'],
+      '#f3a683', '#1e272e', '#06d6a0',
+      '"Let’s explore together!"', localT * 2.4 + 1.5
+    );
+
+    drawStudentCard(
+      1500, 465, c3,
+      'Kenji', 'JP', ['#ffffff', '#bc002d', '#ffffff'],
+      '#f7d794', '#192a56', '#f43f5e',
+      '"Nice to meet you!"', localT * 2.4 + 3.0
+    );
+
+    // Top Scene Badge
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+    roundRect(ctx, 70, 55, 370, 52, 26);
+    ctx.fill();
+    ctx.fillStyle = '#06d6a0';
+    ctx.font = '800 20px Montserrat, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('🌍  GLOBAL FRIENDSHIP & TRAVEL', 98, 88);
+    ctx.restore();
+  }
+
+  // ==========================================
+  // SCENE 3: FUTURE, TECH, SCIENCE & CAREERS (0:30 - 0:45)
+  // ==========================================
+  function renderScene3(localT) {
+    // Sleek Modern Tech Background
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#0a0f1f');
+    bg.addColorStop(0.5, '#131c38');
+    bg.addColorStop(1, '#0b1528');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle Tech Grid Lines
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
+    ctx.lineWidth = 2;
+    for (let gx = 0; gx < W; gx += 80) {
+      ctx.beginPath();
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, H);
+      ctx.stroke();
+    }
+    for (let gy = 0; gy < H; gy += 80) {
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(W, gy);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    drawParticles(localT, '#38bdf8');
+
+    // Top Header
+    ctx.save();
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    roundRect(ctx, W / 2 - 240, 55, 480, 50, 25);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '800 20px Montserrat, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🚀  LANGUAGE OF THE FUTURE', W / 2, 87);
+    ctx.restore();
+
+    // 4 Interactive Bento Cards (Tech, Science, Movies/Gaming, Universities/Careers)
+    const cards = [
+      {
+        x: 310, y: 460, delay: 0.2, accent: '#38bdf8',
+        title: 'TECHNOLOGY', sub: 'AI, Coding & Innovation',
+        drawIcon: (t) => {
+          // Laptop & Code Brackets
+          ctx.fillStyle = '#1e293b';
+          roundRect(ctx, -75, -55, 150, 95, 12);
+          ctx.fill();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          // Base
+          ctx.fillStyle = '#94a3b8';
+          roundRect(ctx, -95, 42, 190, 14, 6);
+          ctx.fill();
+          // Animated Code Text
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = '900 34px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('</EN>', 0, 2 + Math.sin(t * 4) * 4);
+        }
+      },
+      {
+        x: 743, y: 460, delay: 0.6, accent: '#06d6a0',
+        title: 'SCIENCE', sub: 'Global Research & Discovery',
+        drawIcon: (t) => {
+          // Orbiting Atom
+          ctx.strokeStyle = '#06d6a0';
+          ctx.lineWidth = 4;
+          for (let i = 0; i < 3; i++) {
+            ctx.save();
+            ctx.rotate((i * Math.PI) / 3 + t * 0.6);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 72, 26, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath();
+          ctx.arc(0, 0, 16, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      },
+      {
+        x: 1176, y: 460, delay: 1.0, accent: '#f43f5e',
+        title: 'MOVIES & GAMES', sub: 'Original Culture & Media',
+        drawIcon: (t) => {
+          // Cinema Clapper / Play Screen
+          ctx.fillStyle = '#f43f5e';
+          roundRect(ctx, -72, -50, 144, 100, 20);
+          ctx.fill();
+          const pulse = 1 + Math.sin(t * 5) * 0.08;
+          ctx.save();
+          ctx.scale(pulse, pulse);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(-16, -24);
+          ctx.lineTo(28, 0);
+          ctx.lineTo(-16, 24);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      },
+      {
+        x: 1610, y: 460, delay: 1.4, accent: '#ffd166',
+        title: 'UNIVERSITIES', sub: 'Top Degrees & Dream Careers',
+        drawIcon: (t) => {
+          // Graduation Cap
+          const hover = Math.sin(t * 3) * 5;
+          ctx.save();
+          ctx.translate(0, hover);
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath();
+          ctx.moveTo(0, -52);
+          ctx.lineTo(85, -14);
+          ctx.lineTo(0, 24);
+          ctx.lineTo(-85, -14);
+          ctx.closePath();
+          ctx.fill();
+          // Cap Base
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.moveTo(-45, 6);
+          ctx.lineTo(-45, 36);
+          ctx.quadraticCurveTo(0, 56, 45, 36);
+          ctx.lineTo(45, 6);
+          ctx.fill();
+          // Tassel
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(0, -14);
+          ctx.lineTo(68, 12);
+          ctx.lineTo(68, 42);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    ];
+
+    cards.forEach((c, idx) => {
+      const s = easeOutBack(clamp((localT - c.delay) / 0.9, 0, 1));
+      const floatY = Math.sin(localT * 2.2 + idx * 1.3) * 8;
+
+      ctx.save();
+      ctx.translate(c.x, c.y + floatY);
+      ctx.scale(s, s);
+
+      // Card Body
+      ctx.fillStyle = 'rgba(20, 30, 58, 0.92)';
+      ctx.strokeStyle = c.accent;
+      ctx.lineWidth = 3;
+      roundRect(ctx, -185, -240, 370, 480, 30);
+      ctx.fill();
+      ctx.stroke();
+
+      // Top Accent Glow Strip
+      ctx.fillStyle = c.accent;
+      roundRect(ctx, -60, -240, 120, 8, 4);
+      ctx.fill();
+
+      // Icon Zone
+      ctx.save();
+      ctx.translate(0, -65);
+      c.drawIcon(localT);
+      ctx.restore();
+
+      // Title & Subtitle
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 30px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(c.title, 0, 88);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(c.sub, 0, 132);
+
+      // Progress Level Bar at Bottom of Card
+      ctx.fillStyle = 'rgba(255,255,255,0.1)';
+      roundRect(ctx, -120, 175, 240, 10, 5);
+      ctx.fill();
+      const fillW = 240 * smoothstep(c.delay + 0.5, c.delay + 3.5, localT);
+      ctx.fillStyle = c.accent;
+      roundRect(ctx, -120, 175, fillW, 10, 5);
+      ctx.fill();
+
+      ctx.restore();
+    });
+  }
+
+  // ==========================================
+  // SCENE 4: FINALE & MOTTO (0:45 - 1:00)
+  // ==========================================
+  function renderScene4(localT) {
+    // Grand Finale Deep Royal Gradient
+    const bg = ctx.createRadialGradient(W / 2, H / 2 - 60, 80, W / 2, H / 2, 1150);
+    bg.addColorStop(0, '#1e3268');
+    bg.addColorStop(0.55, '#101a38');
+    bg.addColorStop(1, '#080d1c');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    drawParticles(localT, '#ffd166');
+
+    // Subtle Rotating Sunburst Rays Behind Emblem
+    ctx.save();
+    ctx.translate(W / 2, 260);
+    ctx.rotate(localT * 0.12);
+    for (let i = 0; i < 12; i++) {
+      ctx.rotate((Math.PI * 2) / 12);
+      const rayGrad = ctx.createLinearGradient(0, 0, 0, 520);
+      rayGrad.addColorStop(0, 'rgba(255, 209, 102, 0.12)');
+      rayGrad.addColorStop(1, 'rgba(255, 209, 102, 0)');
+      ctx.fillStyle = rayGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-45, 520);
+      ctx.lineTo(45, 520);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Central Golden EN Key Emblem
+    const emblemScale = easeOutBack(clamp(localT / 1.1, 0, 1));
+    drawGoldenKey(W / 2, 215 + Math.sin(localT * 2.5) * 6, emblemScale * 0.95, 0, 0.75);
+
+    // Team Logo Title
+    const titleAlpha = smoothstep(0.4, 1.3, localT);
+    ctx.save();
+    ctx.globalAlpha = titleAlpha;
+    ctx.fillStyle = '#ffd166';
+    ctx.font = '900 72px Montserrat, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('THE KEYHOLDERS', W / 2, 395);
+    ctx.restore();
+
+    // Bold Motto Card
+    const mottoScale = easeOutBack(clamp((localT - 1.2) / 1.1, 0, 1));
+    ctx.save();
+    ctx.translate(W / 2, 605);
+    ctx.scale(mottoScale, mottoScale);
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.strokeStyle = 'rgba(255, 209, 102, 0.65)';
+    ctx.lineWidth = 4;
+    roundRect(ctx, -680, -125, 1360, 240, 32);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 44px Montserrat, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('“ONE LANGUAGE OPENS', 0, -32);
+
+    ctx.fillStyle = '#06d6a0';
+    ctx.font = '900 54px Montserrat, sans-serif';
+    ctx.fillText('A THOUSAND DOORS!”', 0, 46);
+    ctx.restore();
+  }
+
+  // Smooth Cross-Scene Transition Fade
+  function drawSceneTransition(t) {
+    const boundaries = [15, 30, 45];
+    boundaries.forEach((b) => {
+      const dist = Math.abs(t - b);
+      if (dist < 0.45) {
+        const alpha = 1 - dist / 0.45;
+        ctx.fillStyle = `rgba(9, 13, 26, ${alpha})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    });
+
+    // Intro fade-in & Final fade-out
+    if (t < 0.6) {
+      ctx.fillStyle = `rgba(9, 13, 26, ${1 - t / 0.6})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (t > 59.0) {
+      ctx.fillStyle = `rgba(9, 13, 26, ${(t - 59.0) / 1.0})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  function updateSubtitles(t) {
+    const active = subtitles.find((s) => t >= s.start && t <= s.end);
+    if (active) {
+      if (subtitleText.innerHTML !== active.html) {
+        subtitleText.innerHTML = active.html;
+      }
+      subtitleBox.style.opacity = '1';
+      subtitleBox.style.transform = 'translateX(-50%) translateY(0px)';
+    } else {
+      subtitleBox.style.opacity = '0';
+      subtitleBox.style.transform = 'translateX(-50%) translateY(10px)';
+    }
+  }
+
+  function formatTime(sec) {
+    const s = Math.floor(sec);
+    const mins = String(Math.floor(s / 60)).padStart(2, '0');
+    const secs = String(s % 60).padStart(2, '0');
+    return `${mins}:${secs}`;
+  }
+
+  function renderFrame(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const dt = (timestamp - lastTimestamp) / 1000;
+    lastTimestamp = timestamp;
+
+    if (isPlaying) {
+      elapsed += dt;
+      if (elapsed >= TOTAL_DURATION) {
+        elapsed = TOTAL_DURATION;
+        isPlaying = false;
+        btnPlay.textContent = 'Play';
+        controls.classList.add('paused-show');
+      }
+    }
+
+    // Clear Canvas
+    ctx.clearRect(0, 0, W, H);
+
+    // Route Active Scene
+    if (elapsed < 15) {
+      renderScene1(elapsed);
+    } else if (elapsed < 30) {
+      renderScene2(elapsed - 15);
+    } else if (elapsed < 45) {
+      renderScene3(elapsed - 30);
+    } else {
+      renderScene4(elapsed - 45);
+    }
+
+    drawSceneTransition(elapsed);
+    updateSubtitles(elapsed);
+
+    // Update UI Progress
+    progressFill.style.width = `${(elapsed / TOTAL_DURATION) * 100}%`;
+    timerDisplay.textContent = `${formatTime(elapsed)} / 01:00`;
+
+    requestAnimationFrame(renderFrame);
+  }
+
+  // Controls Logic
+  function togglePlay() {
+    if (elapsed >= TOTAL_DURATION) {
+      elapsed = 0;
+    }
+    isPlaying = !isPlaying;
+    btnPlay.textContent = isPlaying ? 'Pause' : 'Play';
+    controls.classList.toggle('paused-show', !isPlaying);
+  }
+
+  function restartVideo() {
+    elapsed = 0;
+    isPlaying = true;
+    btnPlay.textContent = 'Pause';
+    controls.classList.remove('paused-show');
+  }
+
+  function toggleUI() {
+    uiHidden = !uiHidden;
+    controls.classList.toggle('force-hide', uiHidden);
+    progressTrack.classList.toggle('force-hide', uiHidden);
+  }
+
+  btnPlay.addEventListener('click', togglePlay);
+  btnRestart.addEventListener('click', restartVideo);
+  btnHide.addEventListener('click', toggleUI);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.key.toLowerCase() === 'h') {
+      toggleUI();
+    } else if (e.key.toLowerCase() === 'r') {
+      restartVideo();
+    }
+  });
+
+  // Start immediately
+  controls.classList.remove('paused-show');
+  requestAnimationFrame(renderFrame);
+})();
+</script>
 </body>
 </html>
