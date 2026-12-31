@@ -7,40 +7,22 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="mesh-bg" aria-hidden="true">
-    <span class="mesh-blob b1"></span>
-    <span class="mesh-blob b2"></span>
-    <span class="mesh-blob b3"></span>
-    <span class="mesh-blob b4"></span>
-  </div>
-
   <div class="game-hub">
-    <header class="top-bar" id="topBar">
-      <div class="top-glow" aria-hidden="true">
-        <span class="glow g1"></span>
-        <span class="glow g2"></span>
-        <span class="glow g3"></span>
-      </div>
-
-      <div class="logo">
-        <span class="logo-mark" aria-hidden="true"></span>
-        <span class="logo-text">Game Hub</span>
-      </div>
+    <header class="top-bar">
+      <div class="logo">Game Hub</div>
       <div class="search-wrapper">
         <input type="text" id="searchInput" placeholder="Поиск игр..." aria-label="Поиск игр">
       </div>
-      <div class="filters-wrapper" id="filtersWrapper">
-        <span class="filter-pill" id="filterPill" aria-hidden="true"></span>
-      </div>
+      <div class="filters-wrapper" id="filtersWrapper"></div>
       <div class="sort-wrapper">
-        <select id="sortSelect" aria-label="Сортировка">
+        <select id="sortSelect">
           <option value="popular">Популярным</option>
           <option value="title">По алфавиту</option>
           <option value="rating">По рейтингу</option>
         </select>
       </div>
       <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
-        <span class="sun">☀</span><span class="moon">🌙</span>
+        🌙
       </button>
     </header>
 
@@ -49,7 +31,7 @@
     <div class="game-modal" id="gameModal" aria-hidden="true">
       <div class="modal-content">
         <button class="close-btn" aria-label="Закрыть">&times;</button>
-        <iframe id="gameIframe" allowfullscreen title="Игра"></iframe>
+        <iframe id="gameIframe" allowfullscreen></iframe>
         <div class="modal-info">
           <h2 id="modalTitle"></h2>
           <p id="modalDesc"></p>
